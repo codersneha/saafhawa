@@ -2,7 +2,7 @@
 
 > A Gemini-powered assistant that helps Indian families and communities get through severe winter smog: live air for your exact location, a low-emission routine for today, indoor air hacks and sustainable swaps, each with a **computed impact** on your exposure, CO₂ and money.
 
-**Live app:** `<add your Cloud Run URL>` · **Demo video:** `<add link>` · Built for PromptWars Virtual, Challenge 6.
+**Live app:** https://saafhawa-13360052787.asia-south1.run.app · **Demo video:** `<add link>` · Built for PromptWars Virtual, Challenge 6.
 
 ![SaafHawa plan for Lucknow](docs/screenshot-plan.jpg)
 

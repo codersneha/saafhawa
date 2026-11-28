@@ -31,5 +31,5 @@ How I built it:
 
 What GenAI did vs me: AI wrote most of the code and drafts; I chose the scope, the CPCB method, the impact model and reviewed every output.
 
-🔗 Live: <link> · Code: <GitHub link>
+🔗 Live: https://saafhawa-13360052787.asia-south1.run.app · Code: https://github.com/codersneha/saafhawa
 #PromptWars #GoogleGemini #AirQuality #BuildWithAI #Hack2Skill
