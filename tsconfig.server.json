@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "lib": ["ES2023"],
+    "jsx": "react-jsx",
+    "types": ["node"],
+    "rootDir": "src",
+    "outDir": "dist/server",
+    "noEmit": false,
+    "sourceMap": false
+  },
+  "include": ["src/server", "src/shared"]
+}

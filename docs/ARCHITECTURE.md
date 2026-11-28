@@ -1,0 +1,35 @@
+# Architecture
+
+```
+Browser (React 19, no UI framework)
+  ├─ City search (combobox) ── GET /api/places ──► Open-Meteo Geocoding (India only)
+  ├─ Household form (saved in localStorage only)
+  └─ "Get my plan" ─────────── POST /api/plan
+                                  │ Helmet CSP · same-site check · rate limit · 16 KB cap · Zod
+                                  ├─ Air data (10-min cache) ──► Open-Meteo Air Quality + Weather (parallel)
+                                  ├─ Engine (pure, shared/) ── CPCB AQI · windows · smog trap · actions · totals
+                                  ├─ Gemini (JSON schema, model failover, 30-min cache)
+                                  │     └─ number grounding: any invented number → deterministic text
+                                  └─ Response: facts + narrative + 24-h chart + AI mode
+  Chat ─────────────────────── POST /api/chat ──► Gemini (on-topic rules, screen context) or built-in answers
+```
+
+## Principles
+
+1. **The engine owns the numbers; Gemini owns the words.** `src/shared` is pure TypeScript with no I/O, so every number is unit-tested.
+2. **Always works.** No key, quota exhausted, timeout or bad JSON → a clearly labelled deterministic plan. Weather failure only hides the smog-trap line.
+3. **Dependency injection.** `createApp({ fetchAir, searchPlaces, ai })` lets the tests run the whole HTTP stack offline.
+4. **One container.** Express serves the API and the built client, so Cloud Run needs one service and the CSP can be `'self'` only.
+
+## Folder map
+
+| Path                            | Responsibility                                                                       |
+| ------------------------------- | ------------------------------------------------------------------------------------ |
+| `src/shared/`                   | Domain types, CPCB AQI, forecast analysis, impact maths, action rules, plan assembly |
+| `src/server/app.ts`             | Express setup, security middleware, static hosting                                   |
+| `src/server/routes/handlers.ts` | Places, plan and chat handlers; error mapping                                        |
+| `src/server/data/`              | Open-Meteo air quality, weather and geocoding clients                                |
+| `src/server/ai/`                | Gemini client, prompts, grounding, narrative merge, fallback text                    |
+| `src/server/upstream.ts`        | Allow-listed, time-limited, validated fetch                                          |
+| `src/client/`                   | React app, components and small helpers                                              |
+| `tests/`                        | Unit, API, component and accessibility tests                                         |
