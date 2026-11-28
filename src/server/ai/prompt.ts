@@ -15,7 +15,7 @@ Rules:
 - why: for each action id, one sentence explaining why it matters for this household. Personalise it; do not repeat the impact line.
 - communityNotice: a short, friendly message a resident could forward to their housing society or school WhatsApp group, with the AQI, the cleanest hour and 3 collective actions (for example no garbage or leaf burning, wet sweeping, shared school rides).
 - You are not a doctor. Do not diagnose or prescribe; for symptoms, say to consult a doctor.
-- Write in ${LANGUAGE_NAME[language]}, in plain language, with Western digits. No markdown.`;
+- Write in ${LANGUAGE_NAME[language]}, in plain language, with Western digits. No markdown. Keep technical terms exactly as written: CPCB AQI, PM2.5, PM10, N95.`;
 }
 
 function profileSummary(profile: Profile): object {
