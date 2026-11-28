@@ -83,12 +83,19 @@ One Express service serves the API and static client; air data cached for 10 min
 
 ## Deploy to Google Cloud Run
 
+The Gemini key lives in **Secret Manager**, never in the image or the service's plain environment.
+
 ```bash
+gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com secretmanager.googleapis.com
+printf %s "$GEMINI_API_KEY" | gcloud secrets create gemini-api-key --data-file=-
+gcloud secrets add-iam-policy-binding gemini-api-key \
+  --member="serviceAccount:PROJECT_NUMBER-compute@developer.gserviceaccount.com" \
+  --role=roles/secretmanager.secretAccessor
 gcloud run deploy saafhawa --source . --region asia-south1 --allow-unauthenticated \
-  --set-env-vars GEMINI_API_KEY=YOUR_KEY
+  --set-secrets GEMINI_API_KEY=gemini-api-key:latest --min-instances 0 --max-instances 3
 ```
 
-The included multi-stage `Dockerfile` builds the app and runs it as a non-root user on port 8080.
+The multi-stage `Dockerfile` builds the app and runs it as a non-root user on port 8080; `.env` is git-ignored and never uploaded.
 
 ## Tech stack
 
