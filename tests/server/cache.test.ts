@@ -1,5 +1,5 @@
 /**
- * TTL cache: expiry and size cap.
+ * TTL cache: expiry, eviction of the oldest entry when full, and failures not cached.
  */
 import { describe, expect, it } from "vitest";
 import { TtlCache } from "../../src/server/cache";

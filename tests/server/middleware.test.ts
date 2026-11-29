@@ -1,5 +1,6 @@
 /**
- * Middleware: request IDs, same-site check, JSON-only bodies and rate limits.
+ * Middleware: a request id on every response, a stable error code for every rejection, and rate
+ * limits with the same error shape.
  */
 import express from "express";
 import request from "supertest";

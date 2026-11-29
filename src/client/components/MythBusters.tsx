@@ -1,5 +1,6 @@
 /**
- * Static myth-versus-fact cards about winter smog, each with a source.
+ * Static myth-versus-fact cards about winter smog (plants, cloth masks, dawn walks, clear skies,
+ * closed windows, sweeping, ozone purifiers), each in its own native disclosure.
  */
 import type { ReactElement } from "react";
 interface Myth {

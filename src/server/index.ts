@@ -1,6 +1,6 @@
 /**
- * Server entry point: reads config, wires the Gemini client, starts listening and shuts down
- * cleanly on SIGTERM.
+ * Server entry point: reads config, creates the Gemini client when a key is set, wires the real
+ * data sources into the app and starts listening.
  */
 import path from "node:path";
 import { fileURLToPath } from "node:url";

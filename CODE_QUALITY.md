@@ -12,7 +12,7 @@ other. [tests/conventions/layers.test.ts](tests/conventions/layers.test.ts) pars
 
 | Layer              | Holds                                                                        | May import                                                 |
 | ------------------ | ---------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| `src/shared/model` | Domain types and allowed-value lists (household, air, plan, error codes)     | nothing                                                    |
+| `src/shared/model` | Domain types and allowed-value lists (household, air, plan, error codes)     | other model files only                                     |
 | `src/shared`       | CPCB AQI, forecast windows, impact constants, dose model, action rules, plan | `src/shared` only; no packages, no client or server code   |
 | `src/server`       | HTTP, validation, data clients, Gemini layer, logging, limits                | `src/shared`, Node and server packages; never `src/client` |
 | `src/client`       | React components and small hooks                                             | `src/shared`, React; never `src/server`                    |

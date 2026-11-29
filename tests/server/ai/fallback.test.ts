@@ -1,5 +1,6 @@
 /**
- * Fallback text and prompts: complete, grounded and in the requested language.
+ * Prompts and fallback text: user data stays inside delimiters, the chosen language is requested,
+ * the fallback narrative cites only engine numbers, and built-in chat answers match topics.
  */
 import { describe, expect, it } from "vitest";
 import { fallbackChatAnswer, fallbackNarrative } from "../../../src/server/ai/fallback";

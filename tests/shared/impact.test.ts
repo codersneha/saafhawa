@@ -1,5 +1,5 @@
 /**
- * Impact formulas and the car-swap savings.
+ * Impact formulas: purifier effect on the indoor ratio, percent cut bounds and car-swap savings.
  */
 import { describe, expect, it } from "vitest";
 import { carSwapSavings } from "../../src/shared/actions/commute";

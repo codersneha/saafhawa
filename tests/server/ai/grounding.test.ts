@@ -1,5 +1,6 @@
 /**
- * Number grounding: replies with numbers the engine did not compute are rejected.
+ * Number grounding: invented numbers are rejected, known ones accepted within tolerance,
+ * Devanagari digits read, pollutant names ignored, and text cleaned.
  */
 import { describe, expect, it } from "vitest";
 import { collectNumbers, isGrounded, numbersIn } from "../../../src/server/ai/grounding";

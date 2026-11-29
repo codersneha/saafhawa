@@ -1,5 +1,6 @@
 /**
- * Browser API client: reply guards, error codes and offline handling.
+ * Browser API client: replies are parsed, replies with the wrong shape are rejected, and the
+ * server's message (or a generic one) is shown.
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fetchPlan, messageOf, searchPlaces, sendChat } from "../../../src/client/lib/api";

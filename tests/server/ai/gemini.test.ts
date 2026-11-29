@@ -1,5 +1,6 @@
 /**
- * Gemini client: model failover, time budget and error handling with the SDK mocked.
+ * Gemini client with the SDK mocked: failover to the next model, chat roles mapped to Gemini
+ * roles, and an error when every model fails.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
