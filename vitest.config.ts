@@ -13,7 +13,7 @@ export default defineConfig({
       include: ["src/**/*.{ts,tsx}"],
       exclude: ["src/client/main.tsx", "src/server/index.ts"],
       reporter: ["text-summary", "text"],
-      thresholds: { lines: 90, statements: 90, functions: 90, branches: 80 },
+      thresholds: { lines: 95, statements: 95, functions: 95, branches: 85 },
     },
   },
 });

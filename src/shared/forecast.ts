@@ -1,5 +1,12 @@
 import { categoryOf, subIndex } from "./cpcb.js";
-import type { HourPoint, PreferredSlot, SlotSummary, SmogTrap, Windows } from "./types.js";
+import {
+  DAY_SLOTS,
+  type HourPoint,
+  type PreferredSlot,
+  type SlotSummary,
+  type SmogTrap,
+  type Windows,
+} from "./types.js";
 
 /** Local hours (inclusive) that make up each part of the day. */
 export const SLOT_HOURS: Record<PreferredSlot, readonly [number, number]> = {
@@ -51,7 +58,7 @@ export function analyseWindows(hourly: HourPoint[], nowIso: string): Windows | n
   if (!first) return null;
 
   const slots: SlotSummary[] = [];
-  for (const slot of Object.keys(SLOT_HOURS) as PreferredSlot[]) {
+  for (const slot of DAY_SLOTS) {
     const [from, to] = SLOT_HOURS[slot];
     const values = daytime.filter((p) => hourOf(p.time) >= from && hourOf(p.time) <= to);
     if (values.length === 0) continue;

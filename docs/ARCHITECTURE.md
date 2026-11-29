@@ -23,14 +23,18 @@ Browser (React 19, no UI framework)
 
 ## Folder map
 
-| Path                            | Responsibility                                                                       |
-| ------------------------------- | ------------------------------------------------------------------------------------ |
-| `src/shared/`                   | Domain types, CPCB AQI, forecast analysis, impact maths, action rules, plan assembly |
-| `src/server/app.ts`             | Express setup, security middleware, static hosting                                   |
-| `src/server/routes/handlers.ts` | Places, plan and chat handlers; error mapping                                        |
-| `src/server/data/`              | Open-Meteo air quality, weather and geocoding clients                                |
-| `src/server/ai/`                | Gemini client, prompts, grounding, narrative merge, fallback text                    |
-| `src/server/upstream.ts`        | Allow-listed, time-limited, validated fetch                                          |
-| `src/client/components/`        | Form sections, plan results, actions with "how this is worked out", progress, myths  |
-| `src/client/lib/`               | API client, storage, place-search hook, done-today log (pure, tested)                |
-| `tests/`                        | Unit, API, component and accessibility tests                                         |
+| Path                                 | Responsibility                                                                       |
+| ------------------------------------ | ------------------------------------------------------------------------------------ |
+| `src/shared/`                        | Domain types, CPCB AQI, forecast analysis, impact maths, action rules, plan assembly |
+| `src/server/app.ts`                  | Composes middleware, routes and static hosting                                       |
+| `src/server/middleware.ts`           | Request ids, CSP and security headers, same-site check, JSON-only, rate limits       |
+| `src/server/limits.ts`               | Every operational limit: body size, rate limits, timeouts, cache lifetimes           |
+| `src/server/logger.ts`               | One-line JSON logs with Cloud Logging severity; the only console writer              |
+| `src/server/routes/error-handler.ts` | Maps errors to `{ error, code }` responses; logs 5xx with the request id             |
+| `src/server/routes/handlers.ts`      | Places, plan and chat handlers; error mapping                                        |
+| `src/server/data/`                   | Open-Meteo air quality, weather and geocoding clients                                |
+| `src/server/ai/`                     | Gemini client, prompts, grounding, narrative merge, fallback text                    |
+| `src/server/upstream.ts`             | Allow-listed, time-limited, validated fetch                                          |
+| `src/client/components/`             | Form sections, plan results, actions with "how this is worked out", progress, myths  |
+| `src/client/lib/`                    | Checked API client, validated storage, `usePlan`, `usePlaceSearch`, done-today log   |
+| `tests/`                             | Unit, API, component and accessibility tests                                         |

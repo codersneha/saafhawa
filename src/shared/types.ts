@@ -3,6 +3,21 @@
  * Everything numeric in the UI comes from these structures, never from the language model.
  */
 
+/** Stable codes returned with every API error, so clients can react without parsing messages. */
+export const ERROR_CODES = [
+  "invalid_input",
+  "malformed_json",
+  "payload_too_large",
+  "unsupported_media_type",
+  "cross_site",
+  "rate_limited",
+  "not_found",
+  "upstream_unavailable",
+  "insufficient_data",
+  "internal",
+] as const;
+export type ErrorCode = (typeof ERROR_CODES)[number];
+
 /** Allowed values, shared by the TypeScript types and the server's runtime validation. */
 export const COMMUTE_MODES = [
   "none",
@@ -95,7 +110,8 @@ export interface AirReading {
 }
 
 export type CpcbCategory = (typeof CPCB_CATEGORIES)[number];
-export type Pollutant = "pm25" | "pm10" | "no2" | "o3" | "so2" | "co";
+export const POLLUTANTS = ["pm25", "pm10", "no2", "o3", "so2", "co"] as const;
+export type Pollutant = (typeof POLLUTANTS)[number];
 
 /** Indian National AQI with the sub-index of each pollutant. */
 export interface CpcbAqi {
@@ -106,7 +122,7 @@ export interface CpcbAqi {
 }
 
 export type Pillar = "routine" | "indoor" | "alternative";
-export type ImpactMetric = "exposure" | "co2" | "money";
+type ImpactMetric = "exposure" | "co2" | "money";
 
 /** The computed effect of one action. */
 export interface Impact {

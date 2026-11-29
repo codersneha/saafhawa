@@ -1,7 +1,8 @@
+import type { ReactElement } from "react";
 import type { Totals } from "../../shared/types";
 
 /** Headline totals if the household follows today's plan. */
-export function ImpactSummary({ totals }: { totals: Totals }) {
+export function ImpactSummary({ totals }: { totals: Totals }): ReactElement {
   return (
     <section className="card impact-summary" aria-labelledby="impact-title">
       <h2 id="impact-title">If you follow today's plan</h2>

@@ -1,10 +1,11 @@
+import type { ReactElement } from "react";
 interface Myth {
   myth: string;
   fact: string;
 }
 
 /** Common winter-smog beliefs that lead families to the wrong choice, with what the evidence says. */
-export const MYTHS: readonly Myth[] = [
+const MYTHS: readonly Myth[] = [
   {
     myth: "Indoor plants will clean the air",
     fact: "Plants help wellbeing, but a room would need hundreds of them to match one purifier or a filter fan. Studies that showed big effects used small sealed chambers, not homes.",
@@ -36,7 +37,7 @@ export const MYTHS: readonly Myth[] = [
 ];
 
 /** Myth-or-fact cards for the indoor and routine choices families get wrong most often. */
-export function MythBusters() {
+export function MythBusters(): ReactElement {
   return (
     <section className="card myths" aria-labelledby="myths-title">
       <h2 id="myths-title">Smog myths, checked</h2>

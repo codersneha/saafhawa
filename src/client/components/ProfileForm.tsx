@@ -1,10 +1,11 @@
-import type { HealthCondition, Profile } from "../../shared/types";
+import type { ReactElement } from "react";
+import { HEALTH_CONDITIONS, type HealthCondition, type Profile } from "../../shared/types";
 import { COMMUTE_LABELS, FUEL_LABELS, HABIT_LABELS, HEATING_LABELS } from "../lib/labels";
 import { CheckField, NumberField, SelectField } from "./fields";
 
 interface Props {
   profile: Profile;
-  onChange(profile: Profile): void;
+  onChange: (profile: Profile) => void;
 }
 
 type Setter = <K extends keyof Profile>(key: K, value: Profile[K]) => void;
@@ -21,7 +22,7 @@ const CONDITION_LABELS: Record<HealthCondition, string> = {
 };
 
 /** Household size and health conditions. */
-function HouseholdFields({ profile, set }: SectionProps) {
+function HouseholdFields({ profile, set }: SectionProps): ReactElement {
   const toggleCondition = (condition: HealthCondition, on: boolean): void =>
     set(
       "conditions",
@@ -53,7 +54,7 @@ function HouseholdFields({ profile, set }: SectionProps) {
           onChange={(v) => set("seniors", v)}
         />
       </div>
-      {(Object.keys(CONDITION_LABELS) as HealthCondition[]).map((c) => (
+      {HEALTH_CONDITIONS.map((c) => (
         <CheckField
           key={c}
           label={CONDITION_LABELS[c]}
@@ -66,7 +67,7 @@ function HouseholdFields({ profile, set }: SectionProps) {
 }
 
 /** Commute mode, distance and time. */
-function CommuteFields({ profile, set }: SectionProps) {
+function CommuteFields({ profile, set }: SectionProps): ReactElement {
   return (
     <fieldset>
       <legend>Daily commute</legend>
@@ -102,7 +103,7 @@ function CommuteFields({ profile, set }: SectionProps) {
 }
 
 /** Outdoor activity, its duration and usual time. */
-function OutdoorFields({ profile, set }: SectionProps) {
+function OutdoorFields({ profile, set }: SectionProps): ReactElement {
   return (
     <fieldset>
       <legend>Time outdoors</legend>
@@ -135,7 +136,7 @@ function OutdoorFields({ profile, set }: SectionProps) {
 }
 
 /** Cooking fuel, heating, bedroom and purifier. */
-function HomeFields({ profile, set }: SectionProps) {
+function HomeFields({ profile, set }: SectionProps): ReactElement {
   return (
     <fieldset>
       <legend>Home</legend>
@@ -184,7 +185,7 @@ function HomeFields({ profile, set }: SectionProps) {
 }
 
 /** Language for the AI-written advice. */
-function LanguageFields({ profile, set }: SectionProps) {
+function LanguageFields({ profile, set }: SectionProps): ReactElement {
   return (
     <fieldset>
       <legend>Language for advice</legend>
@@ -207,7 +208,7 @@ function LanguageFields({ profile, set }: SectionProps) {
 }
 
 /** Household and lifestyle questions, grouped into labelled fieldsets. */
-export function ProfileForm({ profile, onChange }: Props) {
+export function ProfileForm({ profile, onChange }: Props): ReactElement {
   const set: Setter = (key, value) => onChange({ ...profile, [key]: value });
   return (
     <>

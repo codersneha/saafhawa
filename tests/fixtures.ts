@@ -10,7 +10,7 @@ export const DELHI: Place = {
 };
 
 /** PM2.5 that peaks at night and early morning and dips mid-afternoon, like a winter smog day. */
-export function smogPm25(hour: number): number {
+function smogPm25(hour: number): number {
   return Math.round(180 - 80 * Math.sin(((hour - 9) / 24) * 2 * Math.PI));
 }
 

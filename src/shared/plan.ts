@@ -19,12 +19,12 @@ import {
 import type { AirReading, Place, PlanFacts, Profile, Totals, Windows } from "./types.js";
 
 /** WHO 2021 24-hour PM2.5 guideline in µg/m³. */
-export const WHO_PM25_24H = 15;
+const WHO_PM25_24H = 15;
 /** µg/m³ of PM2.5 breathed for a day that roughly equals one cigarette (Berkeley Earth, 2015). */
-export const PM25_PER_CIGARETTE = 22;
+const PM25_PER_CIGARETTE = 22;
 const HOURS_PER_DAY = 24;
 /** Hours a person spends asleep in the filtered bedroom. */
-export const SLEEP_HOURS = 8;
+const SLEEP_HOURS = 8;
 
 export class InsufficientDataError extends Error {
   constructor() {
@@ -79,7 +79,7 @@ function dailyDose(context: DoseContext, followPlan: boolean): DayDose {
  * Totals if the household follows today's plan: exposure cut from the dose model, CO₂ and
  * money from the commute swap. Purchases (cleaner stoves, heaters) are not counted.
  */
-export function computeTotals(context: DoseContext): Totals {
+function computeTotals(context: DoseContext): Totals {
   const { profile } = context;
   const sum = (d: DayDose): number => d.outdoor + d.commute + d.home;
   const before = sum(dailyDose(context, false));

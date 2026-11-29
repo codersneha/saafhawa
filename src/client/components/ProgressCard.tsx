@@ -1,3 +1,4 @@
+import type { ReactElement } from "react";
 import type { Action } from "../../shared/types";
 import type { DoneTracker } from "../lib/progress";
 
@@ -7,7 +8,7 @@ interface Props {
 }
 
 /** Today's tally of ticked actions, CO₂ they saved and the day streak. Stored in this browser only. */
-export function ProgressCard({ actions, tracker }: Props) {
+export function ProgressCard({ actions, tracker }: Props): ReactElement {
   const doneActions = actions.filter((a) => tracker.done.has(a.id));
   const co2 = doneActions
     .filter((a) => a.impact.metric === "co2")

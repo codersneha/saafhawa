@@ -110,16 +110,21 @@ npm run dev                   # API on :8080, web on :5173
 
 Production build: `npm run build && npm start` → http://localhost:8080
 
-## Quality checks
+## Code quality
 
 ```bash
-npm run verify     # prettier check, ESLint (0 warnings), strict tsc, tests with coverage gates, build
+npm run verify     # format, type-aware lint, Knip, jscpd, types, tests with coverage gates, build
 ```
 
-- **Tests:** 111 Vitest tests in `tests/` covering CPCB breakpoints, forecast windows, impact maths, the "how this is worked out" text for every household type, personalisation, every API route (validation, security headers, cross-site blocking, size cap, upstream failures, Gemini grounding and fallback), the Gemini model failover, the done-today log (streaks, pruning, corrupt storage), React components, and full-page **axe-core accessibility audits** with the plan open. Line coverage ≈ 98% (CI fails below 90%).
-- **Lint:** typescript-eslint strict, react-hooks, **jsx-a11y strict**, complexity ≤ 10, functions ≤ 80 lines, ≤ 4 parameters, nesting ≤ 3, no nested ternaries, files ≤ 250 lines, 0 warnings.
-- **Structure:** `src/shared` is pure logic with no I/O (types derived from `as const` arrays, one constant per assumption); `src/server` is I/O, validation and the Gemini layer; `src/client` renders. Data flows one way: client → server → engine → Gemini → grounding → client.
-- **CI:** GitHub Actions runs format, lint, types, tests with coverage gates, build and `npm audit` on every push; **CodeQL** (security-extended) scans every push and weekly; **Dependabot** keeps npm packages and Actions patched.
+| Gate                        | Standard                                                                                                                                                                                                                                                                                                                              |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Lint**                    | typescript-eslint **strictTypeChecked + stylisticTypeChecked** (type-aware), react-hooks, **jsx-a11y strict**; complexity ≤ 10, functions ≤ 80 lines, files ≤ 250 lines, ≤ 4 parameters, nesting ≤ 3, explicit return types on exports, no nested ternaries, no `console` outside the logger; **0 warnings**                          |
+| **Dead code / duplication** | **Knip**: no unused files, exports or dependencies. **jscpd**: 0 duplicated blocks                                                                                                                                                                                                                                                    |
+| **Types**                   | TypeScript `strict` + `noUncheckedIndexedAccess`; union types derived from `as const` arrays; untrusted data narrowed by Zod or type guards, not casts                                                                                                                                                                                |
+| **Tests**                   | **122 Vitest tests in 25 files that mirror `src/`**: CPCB breakpoints, forecast, impact maths, every household type, every API route and error code, middleware, logger, Gemini failover and grounding, React components, browser storage and API client, and full-page **axe-core** audits. Coverage ≈ 98% lines; CI fails below 95% |
+| **CI**                      | Every gate above plus `npm audit` on each push; **CodeQL** security-extended on push and weekly; **Dependabot**                                                                                                                                                                                                                       |
+
+Structure: `src/shared` is pure domain logic with no I/O; `src/server` holds HTTP, validation, data clients, the Gemini layer, a JSON logger and every operational limit in `limits.ts`; `src/client` renders, with logic in small hooks. Every API error is `{ error, code }` and carries an `x-request-id`. Details: [docs/CODE_QUALITY.md](docs/CODE_QUALITY.md) · design decisions: [docs/DECISIONS.md](docs/DECISIONS.md) · [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Accessibility (WCAG 2.2 AA)
 
@@ -158,11 +163,14 @@ TypeScript (strict) · React 19 + Vite · Express 5 · Zod · Helmet · Google G
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ```
-src/shared   pure engine: CPCB AQI, forecast, impact model, action rules, plan
-src/server   Express app, data clients, Gemini client, prompts, grounding, fallback
-src/client   React UI
-tests        unit, API, component and accessibility tests
-docs         architecture, impact model, submission notes
+src/shared          pure engine: CPCB AQI, forecast, impact model, action rules, plan, typed helpers
+src/server          Express app, middleware, limits, logger, Zod schemas, errors
+src/server/data     Open-Meteo air, weather and geocoding clients
+src/server/ai       Gemini client with failover, prompts, grounding, narrative merge, fallback text
+src/server/routes   API handlers and the error handler
+src/client          React app; components/ for UI, lib/ for hooks, API client and storage
+tests               one test file per module, mirroring src/
+docs                architecture, impact model, code quality, design decisions, submission notes
 ```
 
 ## Limitations

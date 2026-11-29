@@ -104,7 +104,12 @@ export function indoorRatio(airChanges: number, cadr: number, volume: number): n
 }
 
 /** Inhaled PM2.5 dose in µg: concentration × breathing rate × hours × microenvironment factor. */
-export function inhaledDose(concentration: number, breathing: number, hours: number, factor = 1) {
+export function inhaledDose(
+  concentration: number,
+  breathing: number,
+  hours: number,
+  factor = 1,
+): number {
   return concentration * breathing * hours * factor;
 }
 

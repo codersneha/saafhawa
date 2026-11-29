@@ -12,7 +12,7 @@ import {
 } from "../shared/types.js";
 
 /** Every limit in one place. */
-export const LIMITS = {
+const LIMITS = {
   placeText: 80,
   query: { min: 2, max: 60 },
   people: 12,
@@ -34,7 +34,7 @@ const safeText = z
   .regex(/^[\p{L}\p{M}\p{N} .,'()&/-]*$/u, "Contains unsupported characters");
 
 /** A place chosen in the client; coordinates must fall inside India. */
-export const placeSchema = z.object({
+const placeSchema = z.object({
   name: safeText.min(1),
   region: safeText,
   latitude: z.number().min(INDIA.latMin).max(INDIA.latMax),
@@ -44,7 +44,7 @@ export const placeSchema = z.object({
 const count = z.number().int().min(0).max(LIMITS.people);
 
 /** Household profile; unknown keys are rejected and at least one person is required. */
-export const profileSchema = z
+const profileSchema = z
   .object({
     adults: count,
     children: count,
@@ -108,6 +108,5 @@ export const chatRequestSchema = z
     "The last message must be from the user",
   );
 
-export type PlanRequest = z.infer<typeof planRequestSchema>;
-export type ChatRequest = z.infer<typeof chatRequestSchema>;
+type ChatRequest = z.infer<typeof chatRequestSchema>;
 export type ChatContext = NonNullable<ChatRequest["context"]>;

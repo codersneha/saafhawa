@@ -24,7 +24,7 @@ export function numbersIn(text: string): number[] {
 }
 
 /** Recursively collects every number in a value, including numbers written inside strings. */
-export function collectNumbers(value: unknown, into: Set<number> = new Set()): Set<number> {
+export function collectNumbers(value: unknown, into = new Set<number>()): Set<number> {
   if (typeof value === "number" && Number.isFinite(value)) into.add(value);
   else if (typeof value === "string") numbersIn(value).forEach((n) => into.add(n));
   else if (Array.isArray(value)) value.forEach((v) => collectNumbers(v, into));

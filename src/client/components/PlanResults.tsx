@@ -1,4 +1,4 @@
-import { lazy, Suspense, type RefObject } from "react";
+import { lazy, Suspense, type RefObject, type ReactElement } from "react";
 import type { PlanResponse, Profile } from "../../shared/types";
 import type { DoneTracker } from "../lib/progress";
 import { ActionList } from "./ActionList";
@@ -18,7 +18,7 @@ interface Props {
 }
 
 /** Everything shown once a plan arrives: live air, totals, day plan, actions, myths, notice and chat. */
-export function PlanResults({ plan, language, tracker, headingRef }: Props) {
+export function PlanResults({ plan, language, tracker, headingRef }: Props): ReactElement {
   const { facts, narrative } = plan;
   const lang = plan.ai.language;
   return (

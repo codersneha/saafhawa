@@ -1,3 +1,4 @@
+import type { ReactElement } from "react";
 import { categoryOf, subIndex } from "../../shared/cpcb";
 import { formatHour } from "../../shared/forecast";
 import { CATEGORY_STYLE } from "../lib/labels";
@@ -20,7 +21,7 @@ function markerFor(time: string, best: string, worst: string): string {
 }
 
 /** Bar chart of the next 24 hours of PM2.5, with a data table for screen readers. */
-export function ForecastChart({ hourly, bestTime, worstTime }: Props) {
+export function ForecastChart({ hourly, bestTime, worstTime }: Props): ReactElement | null {
   const points = hourly.filter((p): p is { time: string; pm25: number } => p.pm25 !== null);
   if (points.length === 0) return null;
   const max = Math.max(...points.map((p) => p.pm25), 1);

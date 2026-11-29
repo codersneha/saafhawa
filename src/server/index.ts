@@ -5,6 +5,7 @@ import { createApp } from "./app.js";
 import { loadConfig } from "./config.js";
 import { searchPlaces } from "./data/geocode.js";
 import { fetchAirReading } from "./data/open-meteo.js";
+import { logger } from "./logger.js";
 
 // Load a local .env file when present (Cloud Run passes real environment variables instead).
 try {
@@ -21,7 +22,5 @@ const ai = config.geminiApiKey
   : null;
 
 createApp({ fetchAir: fetchAirReading, searchPlaces, ai }, staticDir).listen(config.port, () => {
-  console.info(
-    `SaafHawa listening on :${config.port} (AI: ${ai ? "Gemini" : "built-in fallback"})`,
-  );
+  logger.info("SaafHawa listening", { port: config.port, ai: ai ? "gemini" : "fallback" });
 });

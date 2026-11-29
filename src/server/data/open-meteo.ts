@@ -40,7 +40,7 @@ const weatherSchema = z.object({
 type AirJson = z.infer<typeof airSchema>;
 type WeatherJson = z.infer<typeof weatherSchema>;
 
-export const OPEN_METEO_SOURCE: AirReading["source"] = {
+const OPEN_METEO_SOURCE: AirReading["source"] = {
   name: "Open-Meteo Air Quality (Copernicus CAMS model)",
   url: "https://open-meteo.com/en/docs/air-quality-api",
   kind: "modelled",
@@ -60,7 +60,7 @@ function buildUrl(base: string, latitude: number, longitude: number, params: obj
 }
 
 /** Joins the air and weather series on their shared local timestamps. */
-export function mergeSeries(air: AirJson, weather: WeatherJson): HourPoint[] {
+function mergeSeries(air: AirJson, weather: WeatherJson): HourPoint[] {
   const weatherIndex = new Map(weather.hourly.time.map((t, i) => [t, i]));
   const at = (list: (number | null)[] | undefined, i: number | undefined): number | null =>
     i === undefined || !list ? null : (list[i] ?? null);

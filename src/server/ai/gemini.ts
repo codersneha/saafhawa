@@ -1,6 +1,8 @@
 import { GoogleGenAI } from "@google/genai";
 import type { ChatMessage } from "../../shared/types.js";
 import { errorName } from "../errors.js";
+import { LIMITS } from "../limits.js";
+import { logger } from "../logger.js";
 
 /** What the rest of the server needs from a language model. Injectable for tests. */
 export interface AiClient {
@@ -9,19 +11,12 @@ export interface AiClient {
 }
 
 /** Text produced by a model and the id of the model that produced it. */
-export interface AiResult {
+interface AiResult {
   text: string;
   model: string;
 }
 
-const MODEL_TIMEOUT_MS = 12_000;
-/** Total time we let one request spend across all models before using the fallback. */
-const TOTAL_BUDGET_MS = 25_000;
-/** Below this much remaining time another model attempt is not worth starting. */
-const MIN_ATTEMPT_MS = 2_000;
-/** Generous cap: thinking models spend part of the budget before writing the JSON. */
-const MAX_OUTPUT_TOKENS = 8192;
-const TEMPERATURE = 0.4;
+const { modelTimeoutMs, totalBudgetMs, minAttemptMs, maxOutputTokens, temperature } = LIMITS.gemini;
 
 /** Raised when every configured model failed or returned nothing usable. */
 export class AiUnavailableError extends Error {
@@ -45,26 +40,26 @@ export function createGeminiClient(apiKey: string, models: string[]): AiClient {
     system: string,
     schema?: object,
   ): Promise<AiResult> {
-    const deadline = Date.now() + TOTAL_BUDGET_MS;
+    const deadline = Date.now() + totalBudgetMs;
     for (const model of models) {
       const remaining = deadline - Date.now();
-      if (remaining < MIN_ATTEMPT_MS) break;
+      if (remaining < minAttemptMs) break;
       try {
         const response = await genai.models.generateContent({
           model,
           contents,
           config: {
             systemInstruction: system,
-            temperature: TEMPERATURE,
-            maxOutputTokens: MAX_OUTPUT_TOKENS,
-            abortSignal: AbortSignal.timeout(Math.min(MODEL_TIMEOUT_MS, remaining)),
+            temperature,
+            maxOutputTokens,
+            abortSignal: AbortSignal.timeout(Math.min(modelTimeoutMs, remaining)),
             ...(schema ? { responseMimeType: "application/json", responseJsonSchema: schema } : {}),
           },
         });
         const text = response.text?.trim();
         if (text) return { text, model };
       } catch (error) {
-        console.warn(`Gemini model ${model} failed: ${errorName(error)}`);
+        logger.warn("Gemini model failed", { model, error: errorName(error) });
       }
     }
     throw new AiUnavailableError();

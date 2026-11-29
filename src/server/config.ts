@@ -20,6 +20,12 @@ const DEFAULT_MODELS = [
 ];
 const DEFAULT_PORT = 8080;
 
+/** Trimmed value, or null when the variable is missing or blank. */
+function nonEmpty(value: string | undefined): string | null {
+  const trimmed = value?.trim() ?? "";
+  return trimmed === "" ? null : trimmed;
+}
+
 /**
  * Reads configuration from an environment map.
  * @param env - Usually `process.env`; injectable for tests.
@@ -32,7 +38,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const port = Number(env.PORT);
   return {
     port: Number.isInteger(port) && port > 0 ? port : DEFAULT_PORT,
-    geminiApiKey: env.GEMINI_API_KEY?.trim() || null,
+    geminiApiKey: nonEmpty(env.GEMINI_API_KEY),
     geminiModels: models.length > 0 ? models : DEFAULT_MODELS,
     isProduction: env.NODE_ENV === "production",
   };

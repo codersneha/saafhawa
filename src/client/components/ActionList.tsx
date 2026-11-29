@@ -1,3 +1,4 @@
+import type { ReactElement } from "react";
 import type { Action, Language, Pillar } from "../../shared/types";
 import { PILLAR_LABELS } from "../lib/labels";
 import type { DoneTracker } from "../lib/progress";
@@ -18,7 +19,12 @@ const COST_LABEL: Record<Action["cost"], string> = {
 
 const PILLARS: Pillar[] = ["routine", "indoor", "alternative"];
 
-function ActionItem({ item, why, lang, tracker }: { item: Action } & Omit<Props, "actions">) {
+function ActionItem({
+  item,
+  why,
+  lang,
+  tracker,
+}: { item: Action } & Omit<Props, "actions">): ReactElement {
   const done = tracker.done.has(item.id);
   return (
     <li className={done ? "action done" : "action"}>
@@ -44,7 +50,7 @@ function ActionItem({ item, why, lang, tracker }: { item: Action } & Omit<Props,
 }
 
 /** The three pillars of the challenge, each action with its reason, computed impact and the maths. */
-export function ActionList({ actions, why, lang, tracker }: Props) {
+export function ActionList({ actions, why, lang, tracker }: Props): ReactElement {
   return (
     <>
       <ProgressCard actions={actions} tracker={tracker} />

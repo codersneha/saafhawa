@@ -8,18 +8,17 @@ import { cleanText, generateNarrative } from "../ai/narrative.js";
 import { chatInstruction } from "../ai/prompt.js";
 import { TtlCache } from "../cache.js";
 import { errorName } from "../errors.js";
+import { LIMITS } from "../limits.js";
+import { logger } from "../logger.js";
 import { chatRequestSchema, placesQuerySchema, planRequestSchema } from "../schemas.js";
 
 /** External dependencies, injected so the HTTP layer can be tested offline. */
 export interface AppDeps {
-  fetchAir(latitude: number, longitude: number): Promise<AirReading>;
-  searchPlaces(query: string): Promise<Place[]>;
+  fetchAir: (latitude: number, longitude: number) => Promise<AirReading>;
+  searchPlaces: (query: string) => Promise<Place[]>;
   ai: AiClient | null;
 }
 
-const AIR_TTL_MS = 10 * 60_000;
-const PLACES_TTL_MS = 24 * 60 * 60_000;
-const CACHE_SIZE = 500;
 const CHART_HOURS = 24;
 
 type Async = (req: Request, res: Response) => Promise<void>;
@@ -29,10 +28,17 @@ const wrap =
     handler(req, res).catch(next);
   };
 
+/** The three JSON endpoints. */
+export interface ApiHandlers {
+  places: RequestHandler;
+  plan: RequestHandler;
+  chat: RequestHandler;
+}
+
 /** Builds the three API handlers around injected data sources and AI client. */
-export function createHandlers(deps: AppDeps) {
-  const airCache = new TtlCache<AirReading>(AIR_TTL_MS, CACHE_SIZE);
-  const placeCache = new TtlCache<Place[]>(PLACES_TTL_MS, CACHE_SIZE);
+export function createHandlers(deps: AppDeps): ApiHandlers {
+  const airCache = new TtlCache<AirReading>(LIMITS.cache.airTtlMs, LIMITS.cache.maxEntries);
+  const placeCache = new TtlCache<Place[]>(LIMITS.cache.placesTtlMs, LIMITS.cache.maxEntries);
 
   const places = wrap(async (req, res) => {
     const { q } = placesQuerySchema.parse(req.query);
@@ -69,7 +75,7 @@ export function createHandlers(deps: AppDeps) {
         res.json({ reply: cleanText(text), mode: "gemini", model });
         return;
       } catch (error) {
-        console.warn(`Chat fell back to built-in answers: ${errorName(error)}`);
+        logger.warn("Chat fell back to built-in answers", { error: errorName(error) });
       }
     }
     res.json({ reply: fallbackChatAnswer(question), mode: "fallback", model: null });

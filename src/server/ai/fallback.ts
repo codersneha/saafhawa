@@ -9,6 +9,7 @@ import type {
 } from "../../shared/types.js";
 
 const POOR_LEVEL = 3;
+const OUTSIDE_WINDOW = "Outside the forecast window; check again later today.";
 
 function slotAdvice(summary: SlotSummary, facts: PlanFacts, profile: Profile): string {
   const best = facts.windows.bestHour;
@@ -39,11 +40,15 @@ export function fallbackNarrative(facts: PlanFacts, profile: Profile): Narrative
       ? " Low wind under a shallow mixing layer will keep smog trapped near the ground for the next 12 hours."
       : "";
   const briefing = `${place.name}: CPCB AQI ${air.cpcb.aqi} (${air.cpcb.category}). PM2.5 has averaged ${air.pm25Avg24h} µg/m³ over 24 hours, ${air.whoMultiple} times the WHO daily guideline. ${advisory.health}${trap}`;
-  const dayPlan = { morning: "", afternoon: "", evening: "" } as Record<PreferredSlot, string>;
-  for (const summary of windows.slots) dayPlan[summary.slot] = slotAdvice(summary, facts, profile);
-  for (const slot of Object.keys(dayPlan) as PreferredSlot[]) {
-    if (!dayPlan[slot]) dayPlan[slot] = "Outside the forecast window; check again later today.";
-  }
+  const adviceFor = (slot: PreferredSlot): string => {
+    const summary = windows.slots.find((s) => s.slot === slot);
+    return summary ? slotAdvice(summary, facts, profile) : OUTSIDE_WINDOW;
+  };
+  const dayPlan = {
+    morning: adviceFor("morning"),
+    afternoon: adviceFor("afternoon"),
+    evening: adviceFor("evening"),
+  };
   const why = Object.fromEntries(facts.actions.map((a) => [a.id, a.why]));
   const communityNotice = `Air alert for ${place.name}: CPCB AQI ${air.cpcb.aqi} (${air.cpcb.category}). Cleanest time is around ${formatWhen(windows.bestHour.time, air.observedAt)}. Let's help each other: no burning of leaves or garbage, wet-sweep instead of dry sweeping, share school and office rides, and check on elderly neighbours. Shared via SaafHawa.`;
   return { briefing, dayPlan, why, communityNotice };

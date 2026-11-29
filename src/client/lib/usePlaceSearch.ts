@@ -11,9 +11,9 @@ export interface PlaceSearch {
   open: boolean;
   active: number;
   status: string;
-  setOpen(open: boolean): void;
-  setActive(update: (index: number) => number): void;
-  setStatus(status: string): void;
+  setOpen: (open: boolean) => void;
+  setActive: (update: (index: number) => number) => void;
+  setStatus: (status: string) => void;
 }
 
 /** Debounced, cancellable place search for the combobox. Skips the query once a place is chosen. */
@@ -46,7 +46,10 @@ export function usePlaceSearch(query: string, chosenName: string | undefined): P
 }
 
 /** Reads the device location, rounded to about 1 km before it leaves the browser. */
-export function locateDevice(onPlace: (place: Place) => void, onStatus: (text: string) => void) {
+export function locateDevice(
+  onPlace: (place: Place) => void,
+  onStatus: (text: string) => void,
+): void {
   if (!("geolocation" in navigator)) {
     onStatus("Location is not available in this browser");
     return;

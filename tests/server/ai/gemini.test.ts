@@ -7,7 +7,7 @@ vi.mock("@google/genai", () => ({
   },
 }));
 
-const { AiUnavailableError, createGeminiClient } = await import("../../src/server/ai/gemini");
+const { AiUnavailableError, createGeminiClient } = await import("../../../src/server/ai/gemini");
 
 beforeEach(() => generateContent.mockReset());
 

@@ -1,20 +1,20 @@
-import { useId, useState } from "react";
+import { useId, useState, type ReactElement } from "react";
 import type { Place } from "../../shared/types";
 import { locateDevice, usePlaceSearch } from "../lib/usePlaceSearch";
 
 interface Props {
   place: Place | null;
-  onChange(place: Place): void;
+  onChange: (place: Place) => void;
 }
 
 interface SuggestionProps {
   id: string;
   results: Place[];
   active: number;
-  onChoose(place: Place): void;
+  onChoose: (place: Place) => void;
 }
 
-function Suggestions({ id, results, active, onChoose }: SuggestionProps) {
+function Suggestions({ id, results, active, onChoose }: SuggestionProps): ReactElement {
   return (
     <div id={`${id}-list`} role="listbox" className="suggestions" aria-label="Matching places">
       {results.map((r, i) => (
@@ -37,7 +37,7 @@ function Suggestions({ id, results, active, onChoose }: SuggestionProps) {
 }
 
 /** City search (ARIA 1.2 combobox) plus a device-location button. */
-export function LocationPicker({ place, onChange }: Props) {
+export function LocationPicker({ place, onChange }: Props): ReactElement {
   const id = useId();
   const [query, setQuery] = useState(place ? place.name : "");
   const search = usePlaceSearch(query, place?.name);

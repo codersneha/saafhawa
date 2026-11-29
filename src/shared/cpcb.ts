@@ -1,5 +1,14 @@
 import { CPCB_CATEGORIES } from "./types.js";
-import type { CpcbAqi, CpcbCategory, HourPoint, Pollutant } from "./types.js";
+import {
+  POLLUTANTS,
+  type CpcbAqi,
+  type CpcbCategory,
+  type HourPoint,
+  type Pollutant,
+} from "./types.js";
+
+/** CO arrives in µg/m³ but CPCB breakpoints use mg/m³. */
+const UG_PER_MG = 1000;
 
 /**
  * India's National Air Quality Index (CPCB NAQI).
@@ -9,7 +18,7 @@ import type { CpcbAqi, CpcbCategory, HourPoint, Pollutant } from "./types.js";
  */
 const BAND_AQI = [50, 100, 200, 300, 400, 500] as const;
 
-export const CPCB_UPPER_BOUNDS: Record<Pollutant, readonly number[]> = {
+const CPCB_UPPER_BOUNDS: Record<Pollutant, readonly number[]> = {
   pm25: [30, 60, 90, 120, 250, 500],
   pm10: [50, 100, 250, 350, 430, 600],
   no2: [40, 80, 180, 280, 400, 800],
@@ -19,7 +28,7 @@ export const CPCB_UPPER_BOUNDS: Record<Pollutant, readonly number[]> = {
 };
 
 /** Averaging window in hours that CPCB uses for each pollutant. */
-export const AVERAGING_HOURS: Record<Pollutant, number> = {
+const AVERAGING_HOURS: Record<Pollutant, number> = {
   pm25: 24,
   pm10: 24,
   no2: 24,
@@ -98,17 +107,17 @@ export function computeCpcbAqi(
   current: Partial<Record<Pollutant, number | null>>,
   nowIso: string,
 ): CpcbAqi {
-  const subIndices: Partial<Record<Pollutant, number>> = {};
-  for (const pollutant of Object.keys(CPCB_UPPER_BOUNDS) as Pollutant[]) {
+  const entries = POLLUTANTS.flatMap((pollutant): [Pollutant, number][] => {
     const mean = trailingMean(hourly, pollutant, AVERAGING_HOURS[pollutant], nowIso);
     const value = mean ?? current[pollutant] ?? null;
-    if (value === null) continue;
-    subIndices[pollutant] = subIndex(pollutant, pollutant === "co" ? value / 1000 : value);
-  }
-  const entries = Object.entries(subIndices) as [Pollutant, number][];
+    if (value === null) return [];
+    const concentration = pollutant === "co" ? value / UG_PER_MG : value;
+    return [[pollutant, subIndex(pollutant, concentration)]];
+  });
   const [dominant, aqi] = entries.reduce<[Pollutant, number]>(
     (best, entry) => (entry[1] > best[1] ? entry : best),
     ["pm25", 0],
   );
+  const subIndices: Partial<Record<Pollutant, number>> = Object.fromEntries(entries);
   return { aqi, category: categoryOf(aqi), dominant, subIndices };
 }

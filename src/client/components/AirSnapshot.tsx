@@ -1,3 +1,4 @@
+import type { ReactElement } from "react";
 import type { Language, PlanFacts } from "../../shared/types";
 import { CATEGORY_STYLE } from "../lib/labels";
 import { formatObserved } from "../lib/time";
@@ -26,7 +27,7 @@ export function AirSnapshot({
   facts: PlanFacts;
   briefing: string;
   lang: Language;
-}) {
+}): ReactElement {
   const { air, advisory, smogTrap, place } = facts;
   const style = CATEGORY_STYLE[air.cpcb.category];
   return (

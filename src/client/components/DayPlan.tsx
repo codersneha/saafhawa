@@ -1,3 +1,4 @@
+import type { ReactElement } from "react";
 import type { Language, Narrative, PlanFacts, PreferredSlot } from "../../shared/types";
 import { CATEGORY_STYLE } from "../lib/labels";
 import { formatWhen } from "../lib/time";
@@ -17,7 +18,7 @@ const SLOT_TITLES: Record<PreferredSlot, string> = {
 };
 
 /** Morning / afternoon / evening plan built on the hourly forecast. */
-export function DayPlan({ facts, dayPlan, hourly, lang }: Props) {
+export function DayPlan({ facts, dayPlan, hourly, lang }: Props): ReactElement {
   const { windows, air } = facts;
   return (
     <section className="card" aria-labelledby="dayplan-title">

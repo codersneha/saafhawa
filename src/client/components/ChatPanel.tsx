@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactElement } from "react";
 import type { ChatMessage, Language } from "../../shared/types";
 import { messageOf, sendChat, type ChatContext } from "../lib/api";
 
@@ -16,7 +16,7 @@ const MAX_HISTORY = 8;
 const MAX_LENGTH = 500;
 
 /** Follow-up questions answered by Gemini with the current reading as context. */
-export default function ChatPanel({ context, language }: Props) {
+export default function ChatPanel({ context, language }: Props): ReactElement {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);

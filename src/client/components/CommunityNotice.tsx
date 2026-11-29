@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useState, type ReactElement } from "react";
 import type { Language } from "../../shared/types";
 
 /** A ready-to-forward message for a housing society or school group. */
-export function CommunityNotice({ text, lang }: { text: string; lang: Language }) {
+export function CommunityNotice({ text, lang }: { text: string; lang: Language }): ReactElement {
   const [copied, setCopied] = useState(false);
   const copy = async (): Promise<void> => {
     try {
@@ -22,7 +22,7 @@ export function CommunityNotice({ text, lang }: { text: string; lang: Language }
         {text}
       </blockquote>
       <div className="button-row">
-        <button type="button" className="secondary" onClick={copy}>
+        <button type="button" className="secondary" onClick={() => void copy()}>
           Copy message
         </button>
         <a

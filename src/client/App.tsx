@@ -1,13 +1,13 @@
-import { useEffect, useRef, useState } from "react";
-import type { Place, PlanResponse, Profile } from "../shared/types";
+import { useEffect, useRef, useState, type ReactElement, type SyntheticEvent } from "react";
+import type { Place, Profile } from "../shared/types";
 import { LocationPicker } from "./components/LocationPicker";
 import { PlanResults } from "./components/PlanResults";
 import { ProfileForm } from "./components/ProfileForm";
-import { fetchPlan, messageOf } from "./lib/api";
 import { useDoneLog } from "./lib/progress";
+import { usePlan } from "./lib/usePlan";
 import { loadSaved, save } from "./lib/storage";
 
-function SiteHeader() {
+function SiteHeader(): ReactElement {
   return (
     <header className="site-header">
       <div className="brand">
@@ -21,7 +21,7 @@ function SiteHeader() {
   );
 }
 
-function SiteFooter() {
+function SiteFooter(): ReactElement {
   return (
     <footer className="site-footer">
       <p>
@@ -32,7 +32,7 @@ function SiteFooter() {
   );
 }
 
-function EmptyState() {
+function EmptyState(): ReactElement {
   return (
     <section className="card empty">
       <h2>Your plan will appear here</h2>
@@ -45,36 +45,24 @@ function EmptyState() {
 }
 
 /** Single-page app: household form on one side, live plan on the other. */
-export function App() {
+export function App(): ReactElement {
   const [saved] = useState(loadSaved);
   const [place, setPlace] = useState<Place | null>(saved.place);
   const [profile, setProfile] = useState<Profile>(saved.profile);
-  const [plan, setPlan] = useState<PlanResponse | null>(null);
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
+  const { plan, error, loading, request } = usePlan();
   const resultsRef = useRef<HTMLHeadingElement>(null);
   const tracker = useDoneLog();
 
-  useEffect(() => save({ profile, place }), [profile, place]);
+  useEffect(() => {
+    save({ profile, place });
+  }, [profile, place]);
   useEffect(() => {
     if (plan) resultsRef.current?.focus();
   }, [plan]);
 
-  const submit = async (event: React.FormEvent): Promise<void> => {
+  const submit = (event: SyntheticEvent<HTMLFormElement>): void => {
     event.preventDefault();
-    if (!place) {
-      setError("Choose a city from the list or use your location first.");
-      return;
-    }
-    setLoading(true);
-    setError("");
-    try {
-      setPlan(await fetchPlan(place, profile));
-    } catch (err) {
-      setError(messageOf(err));
-    } finally {
-      setLoading(false);
-    }
+    void request(place, profile);
   };
 
   return (

@@ -7,6 +7,8 @@ import { fallbackNarrative } from "./fallback.js";
 import type { AiClient } from "./gemini.js";
 import { collectNumbers, isGrounded } from "./grounding.js";
 import { narrativeJsonSchema, planInstruction, planUserTurn } from "./prompt.js";
+import { LIMITS } from "../limits.js";
+import { logger } from "../logger.js";
 
 /** Longest field we will display; longer text (or a missing field) falls back for that field only. */
 const MAX_FIELD = 1200;
@@ -27,10 +29,11 @@ export interface NarrativeResult {
   model: string | null;
 }
 
-const AI_CACHE_TTL_MS = 30 * 60_000;
-const AI_CACHE_SIZE = 200;
 /** Cached narratives keyed by a hash of the facts and profile. Exported so tests can reset it. */
-export const narrativeCache = new TtlCache<NarrativeResult>(AI_CACHE_TTL_MS, AI_CACHE_SIZE);
+export const narrativeCache = new TtlCache<NarrativeResult>(
+  LIMITS.cache.narrativeTtlMs,
+  LIMITS.cache.narrativeMaxEntries,
+);
 
 const TAB = 9;
 const NEWLINE = 10;
@@ -44,7 +47,7 @@ function isControl(char: string): boolean {
 
 /** Strips control characters and markdown emphasis that would render as clutter. */
 export function cleanText(text: string): string {
-  return [...text]
+  return Array.from(text)
     .filter((char) => !isControl(char))
     .join("")
     .replace(/[*_#`]+/g, "")
@@ -60,7 +63,7 @@ function pick(candidate: string | undefined, fallback: string, allowed: Set<numb
 }
 
 /** Merges a validated Gemini reply with the fallback, field by field. */
-export function mergeNarrative(
+function mergeNarrative(
   reply: z.infer<typeof geminiSchema>,
   fallback: Narrative,
   allowed: Set<number>,
@@ -115,7 +118,7 @@ export async function generateNarrative(
     narrativeCache.set(key, result);
     return result;
   } catch (error) {
-    console.warn(`Narrative fell back to built-in text: ${errorName(error)}`);
+    logger.warn("Narrative fell back to built-in text", { error: errorName(error) });
     return { narrative: fallback, mode: "fallback", model: null };
   }
 }

@@ -3,6 +3,7 @@ import { useCallback, useState } from "react";
 const KEY = "saafhawa:done:v1";
 const KEEP_DAYS = 30;
 const DAY_MS = 86_400_000;
+const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 /** Action ids ticked off, by local date (`YYYY-MM-DD`). Kept in this browser only. */
 export type DoneLog = Record<string, string[]>;
@@ -30,11 +31,10 @@ export function loadLog(): DoneLog {
   try {
     const parsed: unknown = JSON.parse(window.localStorage.getItem(KEY) ?? "{}");
     if (typeof parsed !== "object" || parsed === null) return {};
-    return Object.fromEntries(
-      Object.entries(parsed).filter(
-        ([day, ids]) => /^\d{4}-\d{2}-\d{2}$/.test(day) && isIdList(ids),
-      ),
-    ) as DoneLog;
+    const valid = Object.entries(parsed).filter(
+      (entry): entry is [string, string[]] => DAY_PATTERN.test(entry[0]) && isIdList(entry[1]),
+    );
+    return Object.fromEntries(valid);
   } catch {
     return {};
   }
@@ -71,7 +71,7 @@ export function streakOf(log: DoneLog, today: string): number {
 export interface DoneTracker {
   done: ReadonlySet<string>;
   streak: number;
-  toggle(id: string): void;
+  toggle: (id: string) => void;
 }
 
 const systemNow = (): Date => new Date();

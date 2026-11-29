@@ -92,7 +92,7 @@ describe("App", () => {
     expect(screen.getAllByText(/your impact:/i).length).toBeGreaterThan(3);
     expect(screen.getByText(/built-in guidance/i)).toBeInTheDocument();
     const [, init] = fetchMock.mock.calls.find(([url]) => url === "/api/plan")!;
-    expect(JSON.parse(String(init?.body)).place.name).toBe("New Delhi");
+    expect(JSON.parse(init?.body as string).place.name).toBe("New Delhi");
     await screen.findByRole("heading", { name: /ask saafhawa/i });
     await expectNoAxeViolations();
   });

@@ -1,7 +1,13 @@
 // @vitest-environment jsdom
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
-import { dayKey, loadLog, streakOf, toggleDone, useDoneLog } from "../../src/client/lib/progress";
+import {
+  dayKey,
+  loadLog,
+  streakOf,
+  toggleDone,
+  useDoneLog,
+} from "../../../src/client/lib/progress";
 
 beforeEach(() => window.localStorage.clear());
 
