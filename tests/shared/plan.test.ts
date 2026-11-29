@@ -1,5 +1,8 @@
+/**
+ * Engine entry point: facts for typical households and the insufficient-data error.
+ */
 import { describe, expect, it } from "vitest";
-import { carSwapSavings } from "../../src/shared/alternatives";
+import { carSwapSavings } from "../../src/shared/actions/commute";
 import { InsufficientDataError, buildFacts } from "../../src/shared/plan";
 import type { Profile } from "../../src/shared/types";
 import { DELHI, FAMILY, SENIOR_METRO, buildHourly, buildReading } from "../fixtures";

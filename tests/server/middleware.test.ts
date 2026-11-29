@@ -1,3 +1,6 @@
+/**
+ * Middleware: request IDs, same-site check, JSON-only bodies and rate limits.
+ */
 import express from "express";
 import request from "supertest";
 import { describe, expect, it } from "vitest";

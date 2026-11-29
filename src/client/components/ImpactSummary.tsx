@@ -1,3 +1,6 @@
+/**
+ * Headline totals if the household follows today's plan: exposure cut, CO₂ saved and money saved.
+ */
 import type { ReactElement } from "react";
 import type { Totals } from "../../shared/types";
 

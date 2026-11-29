@@ -1,3 +1,7 @@
+/**
+ * Builds the Express app: middleware order, API routes, static client and the 404 and error
+ * handlers.
+ */
 import express, { type Express } from "express";
 import { existsSync } from "node:fs";
 import path from "node:path";
@@ -54,7 +58,7 @@ export function createApp(deps: AppDeps, staticDir?: string): Express {
   app.post("/api/plan", requireJson, limiter(LIMITS.rateLimit.ai), plan);
   app.post("/api/chat", requireJson, limiter(LIMITS.rateLimit.ai), chat);
   app.use("/api", (_req, res) => {
-    sendError(res, 404, "not_found", "Not found.");
+    sendError(res, 404, { code: "not_found", error: "Not found." });
   });
 
   if (staticDir && existsSync(staticDir)) serveClient(app, staticDir);

@@ -1,3 +1,6 @@
+/**
+ * Safe error descriptions for logs.
+ */
 import { describe, expect, it } from "vitest";
 
 describe("errorName", () => {

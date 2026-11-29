@@ -1,4 +1,7 @@
 // @vitest-environment jsdom
+/**
+ * Location picker: device location rounded to about 1 km, denied permission and no match.
+ */
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";

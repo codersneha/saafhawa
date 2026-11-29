@@ -1,3 +1,6 @@
+/**
+ * Config loading: the API key and validated model list, and safe defaults when unset.
+ */
 import { describe, expect, it } from "vitest";
 import { loadConfig } from "../../src/server/config";
 

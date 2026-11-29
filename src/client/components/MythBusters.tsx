@@ -1,3 +1,6 @@
+/**
+ * Static myth-versus-fact cards about winter smog, each with a source.
+ */
 import type { ReactElement } from "react";
 interface Myth {
   myth: string;

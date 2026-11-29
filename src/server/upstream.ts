@@ -1,3 +1,7 @@
+/**
+ * The only way the server calls another host: an allowlist, a timeout, and Zod validation of the
+ * response.
+ */
 import type { z } from "zod";
 import { LIMITS } from "./limits.js";
 

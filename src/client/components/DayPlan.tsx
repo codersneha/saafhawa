@@ -1,3 +1,7 @@
+/**
+ * Morning, afternoon and evening plan built around the cleanest and dirtiest hours of the
+ * forecast.
+ */
 import type { ReactElement } from "react";
 import type { Language, Narrative, PlanFacts, PreferredSlot } from "../../shared/types";
 import { CATEGORY_STYLE } from "../lib/labels";

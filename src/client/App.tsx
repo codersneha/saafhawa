@@ -1,12 +1,16 @@
-import { useEffect, useRef, useState, type ReactElement, type SyntheticEvent } from "react";
+/**
+ * Root component: the place and household form, the plan request, and the results. Owns no
+ * business logic; numbers come from the server engine.
+ */
+import { useEffect, useRef, useState, type ReactElement } from "react";
 import type { Place, Profile } from "../shared/types";
-import { LocationPicker } from "./components/LocationPicker";
+import { PlanForm } from "./components/PlanForm";
 import { PlanResults } from "./components/PlanResults";
-import { ProfileForm } from "./components/ProfileForm";
 import { useDoneLog } from "./lib/progress";
 import { usePlan } from "./lib/usePlan";
 import { loadSaved, save } from "./lib/storage";
 
+/** Brand and tagline. */
 function SiteHeader(): ReactElement {
   return (
     <header className="site-header">
@@ -21,6 +25,7 @@ function SiteHeader(): ReactElement {
   );
 }
 
+/** Data sources and the not-medical-advice note. */
 function SiteFooter(): ReactElement {
   return (
     <footer className="site-footer">
@@ -32,6 +37,7 @@ function SiteFooter(): ReactElement {
   );
 }
 
+/** What the results column says before the first plan. */
 function EmptyState(): ReactElement {
   return (
     <section className="card empty">
@@ -60,11 +66,6 @@ export function App(): ReactElement {
     if (plan) resultsRef.current?.focus();
   }, [plan]);
 
-  const submit = (event: SyntheticEvent<HTMLFormElement>): void => {
-    event.preventDefault();
-    void request(place, profile);
-  };
-
   return (
     <>
       <a className="skip-link" href="#main">
@@ -72,30 +73,15 @@ export function App(): ReactElement {
       </a>
       <SiteHeader />
       <main id="main" className="layout">
-        <form className="card form" onSubmit={submit} aria-labelledby="form-title" noValidate>
-          <h1 id="form-title">Plan a cleaner-air day</h1>
-          <p className="lead">
-            Tell us where you live and how you live. We read today's air and build your plan.
-          </p>
-          <LocationPicker place={place} onChange={setPlace} />
-          <ProfileForm profile={profile} onChange={setProfile} />
-          <button
-            type="submit"
-            className="primary"
-            disabled={loading}
-            aria-describedby="privacy-note"
-          >
-            {loading ? "Reading live air data…" : "Get my plan"}
-          </button>
-          <p id="privacy-note" className="muted small">
-            Your answers stay in this browser. The server stores nothing about you.
-          </p>
-          {error && (
-            <p className="error" role="alert">
-              {error}
-            </p>
-          )}
-        </form>
+        <PlanForm
+          place={place}
+          profile={profile}
+          loading={loading}
+          error={error}
+          onPlace={setPlace}
+          onProfile={setProfile}
+          onSubmit={() => void request(place, profile)}
+        />
         <div className="results" aria-busy={loading} aria-live="polite">
           {!plan && !loading && <EmptyState />}
           {plan && (

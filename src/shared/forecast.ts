@@ -1,3 +1,7 @@
+/**
+ * Reads the hourly forecast: cleanest and dirtiest windows per part of the day, and the smog-trap
+ * (inversion) indicator.
+ */
 import { categoryOf, subIndex } from "./cpcb.js";
 import {
   DAY_SLOTS,

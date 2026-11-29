@@ -1,5 +1,8 @@
+/**
+ * Impact formulas and the car-swap savings.
+ */
 import { describe, expect, it } from "vitest";
-import { carSwapSavings } from "../../src/shared/alternatives";
+import { carSwapSavings } from "../../src/shared/actions/commute";
 import { indoorRatio, percentCut } from "../../src/shared/impact";
 
 describe("impact maths", () => {

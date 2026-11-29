@@ -1,3 +1,6 @@
+/**
+ * Fallback text and prompts: complete, grounded and in the requested language.
+ */
 import { describe, expect, it } from "vitest";
 import { fallbackChatAnswer, fallbackNarrative } from "../../../src/server/ai/fallback";
 import { collectNumbers, isGrounded } from "../../../src/server/ai/grounding";

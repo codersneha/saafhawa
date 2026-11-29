@@ -1,3 +1,7 @@
+/**
+ * CPCB health advisory for the current category, made stricter when a sensitive person lives in
+ * the household.
+ */
 import { categoryLevel } from "./cpcb.js";
 import type { Advisory, CpcbCategory, Profile } from "./types.js";
 

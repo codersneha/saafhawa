@@ -1,3 +1,7 @@
+/**
+ * The 'I did this today' tracker: which actions were done on which day, kept in localStorage for
+ * 30 days, plus the streak.
+ */
 import { useCallback, useState } from "react";
 
 const KEY = "saafhawa:done:v1";
@@ -68,6 +72,7 @@ export function streakOf(log: DoneLog, today: string): number {
   return streak;
 }
 
+/** What components need from the tracker: today's done set, the streak and a toggle. */
 export interface DoneTracker {
   done: ReadonlySet<string>;
   streak: number;

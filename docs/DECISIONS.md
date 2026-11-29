@@ -36,3 +36,13 @@ Short records of the choices that shape the code, and why.
 
 **Decision.** Each union type is defined once as an array, and the type, Zod schema and form options all read from it.
 **Why.** Adding a commute mode or fuel is a one-line change that the compiler then checks everywhere.
+
+## 8. Actions as a registry of small rules
+
+**Decision.** Each recommendation is an `ActionRule`: a function that returns one action or `null`. Rules are grouped by pillar in `src/shared/actions/`, and `registry.ts` lists them in display order.
+**Why.** Adding an action no longer means editing a long function full of `if` blocks. A rule can be read and tested on its own, and a test proves the runner accepts a rule it has never seen.
+
+## 9. Repository rules checked by tests, not just written down
+
+**Decision.** `tests/conventions/` reads the source tree and fails on a missing file header, an undocumented export, an oversized module or an import across layers. Inline `eslint-disable` comments are switched off.
+**Why.** Written conventions drift. A failing test keeps every new file to the same standard, and every exception has to be stated once in `eslint.config.js` where a reviewer will see it.

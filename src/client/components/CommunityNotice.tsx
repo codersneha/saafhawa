@@ -1,3 +1,7 @@
+/**
+ * Shows the WhatsApp-ready notice for a housing society or school group, with copy and share
+ * buttons.
+ */
 import { useState, type ReactElement } from "react";
 import type { Language } from "../../shared/types";
 

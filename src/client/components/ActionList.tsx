@@ -1,3 +1,7 @@
+/**
+ * Lists the plan's actions for one pillar (routine, indoor, sustainable) with each action's
+ * impact, its worked maths and a done checkbox.
+ */
 import type { ReactElement } from "react";
 import type { Action, Language, Pillar } from "../../shared/types";
 import { PILLAR_LABELS } from "../lib/labels";

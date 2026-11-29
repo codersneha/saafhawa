@@ -1,9 +1,13 @@
+/**
+ * Hook that requests a plan and tracks its loading, error and result state.
+ */
 import { useCallback, useState } from "react";
 import type { Place, PlanResponse, Profile } from "../../shared/types";
 import { fetchPlan, messageOf } from "./api";
 
 const NO_PLACE = "Choose a city from the list or use your location first.";
 
+/** The latest plan, its error and loading state, and the function that requests a new one. */
 export interface PlanState {
   plan: PlanResponse | null;
   error: string;

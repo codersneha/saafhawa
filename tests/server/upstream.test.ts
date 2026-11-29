@@ -1,3 +1,6 @@
+/**
+ * Upstream calls: host allowlist, timeout and response validation.
+ */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { UpstreamError, fetchJson } from "../../src/server/upstream";

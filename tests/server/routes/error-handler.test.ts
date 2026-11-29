@@ -1,3 +1,6 @@
+/**
+ * Error mapping: each error type gets the right status and code.
+ */
 import { describe, expect, it } from "vitest";
 import { UpstreamError } from "../../../src/server/upstream";
 

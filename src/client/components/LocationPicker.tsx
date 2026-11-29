@@ -1,11 +1,18 @@
-import { useId, useState, type ReactElement } from "react";
+/**
+ * Place search with keyboard-navigable suggestions and an optional 'use my location' button.
+ */
+import { useId, useState, type KeyboardEvent, type ReactElement } from "react";
 import type { Place } from "../../shared/types";
+import { comboboxCommand } from "../lib/combobox";
 import { locateDevice, usePlaceSearch } from "../lib/usePlaceSearch";
 
 interface Props {
   place: Place | null;
   onChange: (place: Place) => void;
 }
+
+/** Delay before closing the list on blur, so a click on an option still lands. */
+const BLUR_CLOSE_MS = 150;
 
 interface SuggestionProps {
   id: string;
@@ -14,6 +21,7 @@ interface SuggestionProps {
   onChoose: (place: Place) => void;
 }
 
+/** The listbox of matching places; mouse-down chooses without blurring the input first. */
 function Suggestions({ id, results, active, onChoose }: SuggestionProps): ReactElement {
   return (
     <div id={`${id}-list`} role="listbox" className="suggestions" aria-label="Matching places">
@@ -36,6 +44,17 @@ function Suggestions({ id, results, active, onChoose }: SuggestionProps): ReactE
   );
 }
 
+/** Live status line: the chosen place and the latest search or location message. */
+function PlaceStatus({ place, status }: { place: Place | null; status: string }): ReactElement {
+  const using = place ? `Using ${place.name}${place.region ? `, ${place.region}` : ""}. ` : "";
+  return (
+    <p className="hint" role="status" aria-live="polite">
+      {using}
+      {status}
+    </p>
+  );
+}
+
 /** City search (ARIA 1.2 combobox) plus a device-location button. */
 export function LocationPicker({ place, onChange }: Props): ReactElement {
   const id = useId();
@@ -50,19 +69,17 @@ export function LocationPicker({ place, onChange }: Props): ReactElement {
     search.setStatus(`Selected ${next.name}`);
   };
 
-  const onKeyDown = (event: React.KeyboardEvent<HTMLInputElement>): void => {
-    if (!open || results.length === 0) return;
-    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-      event.preventDefault();
-      const step = event.key === "ArrowDown" ? 1 : -1;
-      search.setActive((i) => (i + step + results.length) % results.length);
-    } else if (event.key === "Enter" && active >= 0) {
-      event.preventDefault();
-      const chosen = results[active];
-      if (chosen) choose(chosen);
-    } else if (event.key === "Escape") {
+  const onKeyDown = (event: KeyboardEvent<HTMLInputElement>): void => {
+    const command = open ? comboboxCommand(event.key, active, results.length) : null;
+    if (!command) return;
+    if (command.kind === "close") {
       search.setOpen(false);
+      return;
     }
+    event.preventDefault();
+    const chosen = results[command.index];
+    if (command.kind === "move") search.setActive(() => command.index);
+    else if (chosen) choose(chosen);
   };
 
   return (
@@ -82,7 +99,7 @@ export function LocationPicker({ place, onChange }: Props): ReactElement {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={onKeyDown}
-          onBlur={() => window.setTimeout(() => search.setOpen(false), 150)}
+          onBlur={() => window.setTimeout(() => search.setOpen(false), BLUR_CLOSE_MS)}
           required
         />
         <button
@@ -96,10 +113,7 @@ export function LocationPicker({ place, onChange }: Props): ReactElement {
       {open && results.length > 0 && (
         <Suggestions id={id} results={results} active={active} onChoose={choose} />
       )}
-      <p className="hint" role="status" aria-live="polite">
-        {place ? `Using ${place.name}${place.region ? `, ${place.region}` : ""}. ` : ""}
-        {search.status}
-      </p>
+      <PlaceStatus place={place} status={search.status} />
     </div>
   );
 }

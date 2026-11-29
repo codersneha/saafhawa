@@ -1,3 +1,7 @@
+/**
+ * Zod schemas for every API request body. The allowed values come from the shared constant
+ * arrays, so client and server cannot drift.
+ */
 import { z } from "zod";
 import {
   COMMUTE_MODES,
@@ -8,6 +12,7 @@ import {
   HEATING_TYPES,
   LANGUAGES,
   OUTDOOR_HABITS,
+  PROFILE_LIMITS,
   ROOM_SIZES,
 } from "../shared/types.js";
 
@@ -15,10 +20,7 @@ import {
 const LIMITS = {
   placeText: 80,
   query: { min: 2, max: 60 },
-  people: 12,
-  km: 200,
-  minutes: 240,
-  cadr: 2000,
+  ...PROFILE_LIMITS,
   chatMessage: 500,
   chatHistory: 8,
 } as const;
@@ -109,4 +111,5 @@ export const chatRequestSchema = z
   );
 
 type ChatRequest = z.infer<typeof chatRequestSchema>;
+/** The current reading the chat answers about, as validated from the request. */
 export type ChatContext = NonNullable<ChatRequest["context"]>;

@@ -1,3 +1,6 @@
+/**
+ * Open-Meteo adapters: response validation and mapping with fetch mocked.
+ */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { searchPlaces } from "../../../src/server/data/geocode";
 import { fetchAirReading } from "../../../src/server/data/open-meteo";

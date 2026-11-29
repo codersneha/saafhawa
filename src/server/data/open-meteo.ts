@@ -1,3 +1,7 @@
+/**
+ * Fetches hourly pollutant concentrations from the Open-Meteo air-quality API (CAMS) and
+ * validates them with Zod.
+ */
 import { z } from "zod";
 import type { AirReading, HourPoint } from "../../shared/types.js";
 import { fetchJson } from "../upstream.js";
@@ -46,11 +50,21 @@ const OPEN_METEO_SOURCE: AirReading["source"] = {
   kind: "modelled",
 };
 
-function buildUrl(base: string, latitude: number, longitude: number, params: object): URL {
+const AIR_API = "https://air-quality-api.open-meteo.com/v1/air-quality";
+const WEATHER_API = "https://api.open-meteo.com/v1/forecast";
+
+/** Where to read: coordinates in decimal degrees. */
+interface Coordinates {
+  latitude: number;
+  longitude: number;
+}
+
+/** An Open-Meteo request URL for yesterday, today and tomorrow in the place's local time. */
+function buildUrl(base: string, at: Coordinates, params: Record<string, string>): URL {
   const url = new URL(base);
   url.search = new URLSearchParams({
-    latitude: latitude.toFixed(3),
-    longitude: longitude.toFixed(3),
+    latitude: at.latitude.toFixed(3),
+    longitude: at.longitude.toFixed(3),
     timezone: "auto",
     past_days: "1",
     forecast_days: "2",
@@ -86,18 +100,9 @@ function mergeSeries(air: AirJson, weather: WeatherJson): HourPoint[] {
  * Both requests run in parallel; a weather failure only disables the smog-trap indicator.
  */
 export async function fetchAirReading(latitude: number, longitude: number): Promise<AirReading> {
-  const airUrl = buildUrl(
-    "https://air-quality-api.open-meteo.com/v1/air-quality",
-    latitude,
-    longitude,
-    {
-      current: POLLUTANTS,
-      hourly: POLLUTANTS,
-    },
-  );
-  const weatherUrl = buildUrl("https://api.open-meteo.com/v1/forecast", latitude, longitude, {
-    hourly: "wind_speed_10m,boundary_layer_height",
-  });
+  const at = { latitude, longitude };
+  const airUrl = buildUrl(AIR_API, at, { current: POLLUTANTS, hourly: POLLUTANTS });
+  const weatherUrl = buildUrl(WEATHER_API, at, { hourly: "wind_speed_10m,boundary_layer_height" });
   const [air, weather] = await Promise.all([
     fetchJson(airUrl, airSchema),
     fetchJson(weatherUrl, weatherSchema).catch(() => ({

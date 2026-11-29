@@ -1,4 +1,8 @@
 // @vitest-environment jsdom
+/**
+ * End-to-end behaviour of the app in jsdom: form, plan request, results, errors and an axe
+ * accessibility scan.
+ */
 import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";

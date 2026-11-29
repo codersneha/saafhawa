@@ -1,7 +1,12 @@
+/**
+ * Shared test data: places, households and synthetic hourly readings.
+ */
 import type { AirReading, HourPoint, Place, Profile } from "../src/shared/types";
 
+/** The fixed "current" hour every fixture is built around, in local time. */
 export const NOW = "2026-11-28T08:00";
 
+/** New Delhi, the default test place. */
 export const DELHI: Place = {
   name: "New Delhi",
   region: "Delhi",
@@ -39,6 +44,7 @@ export function buildHourly(
   });
 }
 
+/** A modelled reading for the fixed hour, with the given hourly series. */
 export function buildReading(hourly: HourPoint[] = buildHourly()): AirReading {
   return {
     source: {
@@ -53,6 +59,7 @@ export function buildReading(hourly: HourPoint[] = buildHourly()): AirReading {
   };
 }
 
+/** Two adults and two children, car commute, LPG, no purifier. */
 export const FAMILY: Profile = {
   adults: 2,
   children: 2,
@@ -72,6 +79,7 @@ export const FAMILY: Profile = {
   language: "en",
 };
 
+/** A senior with asthma who commutes by metro: exercises the sensitive-member rules. */
 export const SENIOR_METRO: Profile = {
   ...FAMILY,
   adults: 0,

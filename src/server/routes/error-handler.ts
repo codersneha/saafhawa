@@ -1,3 +1,7 @@
+/**
+ * Maps any thrown value to an HTTP status and error code. Stack traces and messages from unknown
+ * errors never reach the client.
+ */
 import type { NextFunction, Request, Response } from "express";
 import { ZodError } from "zod";
 import { InsufficientDataError } from "../../shared/plan.js";

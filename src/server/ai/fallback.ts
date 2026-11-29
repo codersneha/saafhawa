@@ -1,3 +1,7 @@
+/**
+ * Deterministic text used when Gemini is unavailable or its reply fails a check. Built only from
+ * engine-computed facts.
+ */
 import { categoryLevel } from "../../shared/cpcb.js";
 import { formatWhen, hourOf, SLOT_HOURS } from "../../shared/forecast.js";
 import type {

@@ -1,5 +1,10 @@
+/**
+ * Time formatting for the browser, reusing the shared engine's formatters so server and client
+ * agree.
+ */
 import { formatHour, formatWhen } from "../../shared/forecast";
 
+/** Re-exported so components import all time formatting from one module. */
 export { formatWhen };
 
 /** Readable local timestamp such as `28 Nov, 2:30 PM`. */

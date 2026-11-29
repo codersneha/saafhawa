@@ -1,4 +1,9 @@
+/**
+ * Browser client for the server API. Every reply is checked with a type guard before use, and
+ * errors carry the server's error code.
+ */
 import { isRecord } from "../../shared/records";
+import { isPlace, isPlanResponse } from "./guards";
 import {
   ERROR_CODES,
   type ChatMessage,
@@ -17,6 +22,7 @@ export interface ChatContext {
   pm25: number;
 }
 
+/** Reply to a chat question and whether Gemini or the fallback wrote it. */
 export interface ChatReply {
   reply: string;
   mode: "gemini" | "fallback";
@@ -48,17 +54,12 @@ export function messageOf(error: unknown): string {
 /** Narrows an unknown response body to T, or returns null when its shape is wrong. */
 type Parser<T> = (body: unknown) => T | null;
 
-const parsePlaces: Parser<Place[]> = (body) =>
-  isRecord(body) && Array.isArray(body.places) ? (body.places as Place[]) : null;
+const parsePlaces: Parser<Place[]> = (body) => {
+  const places = isRecord(body) ? body.places : null;
+  return Array.isArray(places) && places.every(isPlace) ? places : null;
+};
 
-const parsePlan: Parser<PlanResponse> = (body) =>
-  isRecord(body) &&
-  isRecord(body.facts) &&
-  isRecord(body.narrative) &&
-  isRecord(body.ai) &&
-  Array.isArray(body.hourly)
-    ? (body as unknown as PlanResponse)
-    : null;
+const parsePlan: Parser<PlanResponse> = (body) => (isPlanResponse(body) ? body : null);
 
 const parseChat: Parser<ChatReply> = (body) =>
   isRecord(body) &&

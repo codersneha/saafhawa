@@ -1,6 +1,6 @@
 # Impact model
 
-SaafHawa never asks the language model for a number. Every figure on screen comes from the formulas below (`src/shared/impact.ts`, `actions.ts`, `alternatives.ts`, `plan.ts`). They are deliberately simple, use mid-range published values, and are labelled as estimates in the UI.
+SaafHawa never asks the language model for a number. Every figure on screen comes from the formulas below (`src/shared/impact.ts`, the rules in `src/shared/actions/`, `dose.ts` and `plan.ts`). They are deliberately simple, use mid-range published values, and are labelled as estimates in the UI.
 
 ## 1. Indian AQI (CPCB NAQI)
 

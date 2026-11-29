@@ -1,3 +1,6 @@
+/**
+ * JSON logger: one line per event with a Cloud Logging severity.
+ */
 import { describe, expect, it, vi } from "vitest";
 import { logger } from "../../src/server/logger";
 

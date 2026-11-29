@@ -1,3 +1,7 @@
+/**
+ * India's CPCB National AQI: pollutant breakpoints, sub-indices, averaging windows and the
+ * overall index.
+ */
 import { CPCB_CATEGORIES } from "./types.js";
 import {
   POLLUTANTS,
@@ -9,6 +13,7 @@ import {
 
 /** CO arrives in µg/m³ but CPCB breakpoints use mg/m³. */
 const UG_PER_MG = 1000;
+const HOUR_MS = 3_600_000;
 
 /**
  * India's National Air Quality Index (CPCB NAQI).
@@ -73,17 +78,17 @@ export function categoryLevel(category: CpcbCategory): number {
 }
 
 /**
- * Mean of a pollutant over the `hours` up to and including `nowIso`.
+ * Mean of a pollutant over the `hours` up to and including the local time `until`.
  * Returns null when fewer than half of the expected hours have data.
  */
 export function trailingMean(
   hourly: HourPoint[],
   pollutant: Pollutant,
-  hours: number,
-  nowIso: string,
+  window: { hours: number; until: string },
 ): number | null {
-  const end = Date.parse(nowIso);
-  const start = end - hours * 3_600_000;
+  const { hours, until } = window;
+  const end = Date.parse(until);
+  const start = end - hours * HOUR_MS;
   const values = hourly
     .filter((point) => {
       const t = Date.parse(point.time);
@@ -108,7 +113,10 @@ export function computeCpcbAqi(
   nowIso: string,
 ): CpcbAqi {
   const entries = POLLUTANTS.flatMap((pollutant): [Pollutant, number][] => {
-    const mean = trailingMean(hourly, pollutant, AVERAGING_HOURS[pollutant], nowIso);
+    const mean = trailingMean(hourly, pollutant, {
+      hours: AVERAGING_HOURS[pollutant],
+      until: nowIso,
+    });
     const value = mean ?? current[pollutant] ?? null;
     if (value === null) return [];
     const concentration = pollutant === "co" ? value / UG_PER_MG : value;

@@ -110,25 +110,39 @@ npm run dev                   # API on :8080, web on :5173
 
 Production build: `npm run build && npm start` → http://localhost:8080
 
+## Evaluation guide
+
+One page per criterion, each pointing at the code that backs it:
+
+| Criterion                   | Document                                     |
+| --------------------------- | -------------------------------------------- |
+| Code quality                | [CODE_QUALITY.md](CODE_QUALITY.md)           |
+| Security                    | [SECURITY.md](SECURITY.md)                   |
+| Efficiency                  | [EFFICIENCY.md](EFFICIENCY.md)               |
+| Testing                     | [TESTING.md](TESTING.md)                     |
+| Accessibility               | [ACCESSIBILITY.md](ACCESSIBILITY.md)         |
+| Problem statement alignment | [PROBLEM_ALIGNMENT.md](PROBLEM_ALIGNMENT.md) |
+
 ## Code quality
 
 ```bash
 npm run verify     # format, type-aware lint, Knip, jscpd, types, tests with coverage gates, build
 ```
 
-| Gate                        | Standard                                                                                                                                                                                                                                                                                                                              |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Lint**                    | typescript-eslint **strictTypeChecked + stylisticTypeChecked** (type-aware), react-hooks, **jsx-a11y strict**; complexity ≤ 10, functions ≤ 80 lines, files ≤ 250 lines, ≤ 4 parameters, nesting ≤ 3, explicit return types on exports, no nested ternaries, no `console` outside the logger; **0 warnings**                          |
-| **Dead code / duplication** | **Knip**: no unused files, exports or dependencies. **jscpd**: 0 duplicated blocks                                                                                                                                                                                                                                                    |
-| **Types**                   | TypeScript `strict` + `noUncheckedIndexedAccess`; union types derived from `as const` arrays; untrusted data narrowed by Zod or type guards, not casts                                                                                                                                                                                |
-| **Tests**                   | **122 Vitest tests in 25 files that mirror `src/`**: CPCB breakpoints, forecast, impact maths, every household type, every API route and error code, middleware, logger, Gemini failover and grounding, React components, browser storage and API client, and full-page **axe-core** audits. Coverage ≈ 98% lines; CI fails below 95% |
-| **CI**                      | Every gate above plus `npm audit` on each push; **CodeQL** security-extended on push and weekly; **Dependabot**                                                                                                                                                                                                                       |
+| Gate                        | Standard                                                                                                                                                                                                                                                                               |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Lint**                    | typescript-eslint **strictTypeChecked + stylisticTypeChecked** (type-aware), react-hooks, **jsx-a11y strict**; complexity ≤ 8, functions ≤ 40 lines (60 for components), files ≤ 150 lines, ≤ 3 parameters, nesting ≤ 3, **no type casts**, no inline `eslint-disable`; **0 warnings** |
+| **Conventions (tested)**    | Every file opens with a comment saying what it is for, every export is documented, every module is under 6 KB, and layer boundaries hold: `tests/conventions/` fails the build otherwise                                                                                               |
+| **Dead code / duplication** | **Knip**: no unused files, exports or dependencies. **jscpd**: 0 duplicated blocks                                                                                                                                                                                                     |
+| **Types**                   | TypeScript `strict` + `noUncheckedIndexedAccess`; union types derived from `as const` arrays; untrusted data narrowed by Zod or type guards                                                                                                                                            |
+| **Tests**                   | **142 Vitest tests in 29 files that mirror `src/`**, ≈ 98% line coverage; CI fails below 95%. See [TESTING.md](TESTING.md)                                                                                                                                                             |
+| **CI**                      | Every gate above plus `npm audit` on each push; **CodeQL** security-extended on push and weekly; **Dependabot**                                                                                                                                                                        |
 
-Structure: `src/shared` is pure domain logic with no I/O; `src/server` holds HTTP, validation, data clients, the Gemini layer, a JSON logger and every operational limit in `limits.ts`; `src/client` renders, with logic in small hooks. Every API error is `{ error, code }` and carries an `x-request-id`. Details: [docs/CODE_QUALITY.md](docs/CODE_QUALITY.md) · design decisions: [docs/DECISIONS.md](docs/DECISIONS.md) · [CONTRIBUTING.md](CONTRIBUTING.md).
+Structure: `src/shared` is a pure engine with no I/O (domain model, CPCB AQI, forecast, dose model, and action rules run from a registry); `src/server` holds HTTP, validation, data clients, the Gemini layer, a JSON logger and every operational limit; `src/client` renders, with logic in small hooks and type guards. Details and the SOLID mapping: [CODE_QUALITY.md](CODE_QUALITY.md) · design decisions: [docs/DECISIONS.md](docs/DECISIONS.md) · [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Accessibility (WCAG 2.2 AA)
 
-Skip link, landmarks and heading order; every control labelled; "How this is worked out" and the myths use native `<details>` disclosure; progress is a labelled `<meter>` with a status line; ARIA 1.2 combobox with keyboard support for city search; status and alert live regions; focus moves to the results; AQI never shown by colour alone (number, word and symbol); the forecast chart has a text caption and a data-table alternative; Hindi text is marked `lang="hi"`; 44 px buttons and inputs; visible focus; dark mode and reduced-motion support; responsive layout checked on a 375 px phone screen.
+Skip link, landmarks and heading order; every control labelled; "How this is worked out" and the myths use native `<details>` disclosure; progress is a labelled `<meter>` with a status line; ARIA 1.2 combobox with keyboard support for city search; status and alert live regions; focus moves to the results; AQI never shown by colour alone (number, word and symbol); the forecast chart has a text caption and a data-table alternative; Hindi text is marked `lang="hi"`; 44 px buttons and inputs; visible focus; dark mode and reduced-motion support; responsive layout checked on a 375 px phone screen. Details: [ACCESSIBILITY.md](ACCESSIBILITY.md).
 
 ## Security and privacy
 
@@ -136,7 +150,7 @@ Strict CSP and security headers, Zod validation with strict schemas, India-only 
 
 ## Efficiency
 
-One Express service serves the API and static client; air data cached for 10 minutes per ~1 km cell, geocoding for a day and AI answers for 30 minutes by input hash; air and weather fetched in parallel; the chat is lazy-loaded; no chart or UI library (≈77 KB gzipped JS); immutable caching for hashed assets.
+One Express service serves the API and static client; air data cached for 10 minutes per ~1 km cell, geocoding for a day and AI answers for 30 minutes by input hash; air and weather fetched in parallel; the chat is lazy-loaded; no chart or UI library (≈79 KB gzipped JS); immutable caching for hashed assets. Details: [EFFICIENCY.md](EFFICIENCY.md).
 
 ## Deploy to Google Cloud Run
 
@@ -163,14 +177,16 @@ TypeScript (strict) · React 19 + Vite · Express 5 · Zod · Helmet · Google G
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ```
-src/shared          pure engine: CPCB AQI, forecast, impact model, action rules, plan, typed helpers
+src/shared/model    domain types and allowed-value lists: household, air, plan, error codes
+src/shared/actions  action rules by pillar (routine, indoor, commute, home energy) and their registry
+src/shared          pure engine: CPCB AQI, forecast, impact constants, dose model, advisory, plan
 src/server          Express app, middleware, limits, logger, Zod schemas, errors
 src/server/data     Open-Meteo air, weather and geocoding clients
 src/server/ai       Gemini client with failover, prompts, grounding, narrative merge, fallback text
 src/server/routes   API handlers and the error handler
-src/client          React app; components/ for UI, lib/ for hooks, API client and storage
-tests               one test file per module, mirroring src/
-docs                architecture, impact model, code quality, design decisions, submission notes
+src/client          React app; components/ (form sections in profile/), lib/ for hooks, guards, API client, storage
+tests               one test file per module, mirroring src/, plus conventions/ for repository rules
+docs                architecture, impact model, design decisions, submission notes
 ```
 
 ## Limitations

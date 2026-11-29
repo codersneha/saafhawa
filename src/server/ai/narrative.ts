@@ -1,3 +1,7 @@
+/**
+ * Turns computed facts into the plan narrative with Gemini, validates and grounds the reply,
+ * merges it field by field with the fallback, and caches it.
+ */
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import type { Narrative, PlanFacts, Profile } from "../../shared/types.js";

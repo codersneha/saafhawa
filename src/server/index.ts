@@ -1,3 +1,7 @@
+/**
+ * Server entry point: reads config, wires the Gemini client, starts listening and shuts down
+ * cleanly on SIGTERM.
+ */
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createGeminiClient } from "./ai/gemini.js";

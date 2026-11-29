@@ -1,3 +1,7 @@
+/**
+ * Impact model constants and small formulas (indoor ratio, inhaled dose, percent cut). Each
+ * constant names its source.
+ */
 import type { CommuteMode, OutdoorHabit, RoomSize } from "./types.js";
 
 /**
@@ -20,6 +24,7 @@ export const MODE_EXPOSURE_FACTOR: Record<CommuteMode, number> = {
   cycle: 1.1,
 };
 
+/** Breathing rate while commuting by each mode, m³/h. */
 export const MODE_BREATHING: Record<CommuteMode, number> = {
   none: 0,
   car: BREATHING_M3_PER_HOUR.seated,
@@ -31,6 +36,7 @@ export const MODE_BREATHING: Record<CommuteMode, number> = {
   cycle: BREATHING_M3_PER_HOUR.vigorous,
 };
 
+/** Breathing rate during each outdoor activity, m³/h. */
 export const HABIT_BREATHING: Record<OutdoorHabit, number> = {
   none: 0,
   walk: BREATHING_M3_PER_HOUR.walking,
@@ -89,6 +95,7 @@ export const INDOOR = {
   targetFiltrationAch: 5,
 };
 
+/** Approximate room volume for each size, m³. */
 export const ROOM_VOLUME_M3: Record<RoomSize, number> = { small: 30, medium: 45, large: 70 };
 
 /**
@@ -103,13 +110,19 @@ export function indoorRatio(airChanges: number, cadr: number, volume: number): n
   return (INDOOR.penetration * airChanges) / (airChanges + INDOOR.deposition + filtration);
 }
 
+/** One stretch of the day spent breathing air of one concentration. */
+export interface Exposure {
+  /** Outdoor PM2.5, µg/m³. */
+  concentration: number;
+  /** Breathing rate, m³/h. */
+  breathing: number;
+  hours: number;
+  /** Share of the outdoor concentration actually breathed (indoors, in a vehicle, masked). */
+  factor: number;
+}
+
 /** Inhaled PM2.5 dose in µg: concentration × breathing rate × hours × microenvironment factor. */
-export function inhaledDose(
-  concentration: number,
-  breathing: number,
-  hours: number,
-  factor = 1,
-): number {
+export function inhaledDose({ concentration, breathing, hours, factor }: Exposure): number {
   return concentration * breathing * hours * factor;
 }
 

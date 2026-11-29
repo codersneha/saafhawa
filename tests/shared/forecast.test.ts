@@ -1,3 +1,6 @@
+/**
+ * Forecast reading: clean and dirty windows and the smog-trap indicator.
+ */
 import { describe, expect, it } from "vitest";
 import { analyseWindows, assessSmogTrap, formatHour } from "../../src/shared/forecast";
 import { NOW, buildHourly } from "../fixtures";

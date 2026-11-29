@@ -1,4 +1,7 @@
 // @vitest-environment jsdom
+/**
+ * Household form: every control updates the profile it is bound to.
+ */
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";

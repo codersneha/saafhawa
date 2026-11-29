@@ -1,3 +1,6 @@
+/**
+ * CPCB AQI: breakpoints, sub-indices, averaging and the overall index.
+ */
 import { describe, expect, it } from "vitest";
 import { categoryOf, computeCpcbAqi, subIndex, trailingMean } from "../../src/shared/cpcb";
 import { NOW, buildHourly } from "../fixtures";
@@ -47,12 +50,12 @@ describe("CPCB category", () => {
 describe("trailingMean", () => {
   it("averages only the hours inside the window", () => {
     const hourly = buildHourly(() => 100);
-    expect(trailingMean(hourly, "pm25", 24, NOW)).toBe(100);
+    expect(trailingMean(hourly, "pm25", { hours: 24, until: NOW })).toBe(100);
   });
 
   it("returns null when less than half the window has data", () => {
     const hourly = buildHourly(() => null);
-    expect(trailingMean(hourly, "pm25", 24, NOW)).toBeNull();
+    expect(trailingMean(hourly, "pm25", { hours: 24, until: NOW })).toBeNull();
   });
 });
 

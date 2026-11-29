@@ -1,3 +1,6 @@
+/**
+ * Debounced place search hook and the browser geolocation helper.
+ */
 import { useEffect, useState } from "react";
 import type { Place } from "../../shared/types";
 import { searchPlaces } from "./api";
@@ -6,6 +9,7 @@ const DEBOUNCE_MS = 300;
 const MIN_QUERY = 2;
 const COORD_DECIMALS = 2;
 
+/** State of the place search: results, listbox state, active option and live status text. */
 export interface PlaceSearch {
   results: Place[];
   open: boolean;

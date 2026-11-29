@@ -1,3 +1,7 @@
+/**
+ * System instructions and user turns for the plan narrative and the chat. Facts go inside
+ * delimiters so user text cannot act as instructions.
+ */
 import type { Action, Language, PlanFacts, Profile } from "../../shared/types.js";
 import type { ChatContext } from "../schemas.js";
 

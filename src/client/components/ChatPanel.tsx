@@ -1,6 +1,11 @@
-import { useRef, useState, type ReactElement } from "react";
+/**
+ * Follow-up chat about today's reading: the conversation log, suggested questions and the question
+ * box. State and sending live in ../lib/useChat.ts.
+ */
+import { useRef, type ReactElement } from "react";
 import type { ChatMessage, Language } from "../../shared/types";
-import { messageOf, sendChat, type ChatContext } from "../lib/api";
+import type { ChatContext } from "../lib/api";
+import { useChat } from "../lib/useChat";
 
 interface Props {
   context: ChatContext | undefined;
@@ -12,58 +17,40 @@ const SUGGESTIONS = [
   "Which mask actually works for smog?",
   "Do indoor plants clean the air?",
 ];
-const MAX_HISTORY = 8;
 const MAX_LENGTH = 500;
+
+/** The conversation so far, announced politely to screen readers as it grows. */
+function ChatLog({ messages, busy }: { messages: ChatMessage[]; busy: boolean }): ReactElement {
+  return (
+    <div className="log" role="log" aria-live="polite" aria-relevant="additions">
+      {messages.length === 0 && (
+        <p className="muted">Ask anything about smog, masks, purifiers or your plan.</p>
+      )}
+      {messages.map((m, i) => (
+        <p key={i} className={`bubble ${m.role}`}>
+          <span className="sr-only">{m.role === "user" ? "You: " : "SaafHawa: "}</span>
+          {m.text}
+        </p>
+      ))}
+      {busy && <p className="muted">SaafHawa is typing…</p>}
+    </div>
+  );
+}
 
 /** Follow-up questions answered by Gemini with the current reading as context. */
 export default function ChatPanel({ context, language }: Props): ReactElement {
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [draft, setDraft] = useState("");
-  const [busy, setBusy] = useState(false);
+  const { messages, draft, busy, setDraft, ask } = useChat(context, language);
   const inputRef = useRef<HTMLInputElement>(null);
-
-  const ask = async (text: string): Promise<void> => {
-    const question = text.trim();
-    if (!question || busy) return;
-    const next = [...messages, { role: "user" as const, text: question }].slice(-MAX_HISTORY);
-    setMessages(next);
-    setDraft("");
-    setBusy(true);
-    try {
-      const { reply } = await sendChat(next, context, language);
-      setMessages([...next, { role: "assistant", text: reply }]);
-    } catch (error) {
-      setMessages([...next, { role: "assistant", text: messageOf(error) }]);
-    } finally {
-      setBusy(false);
-      inputRef.current?.focus();
-    }
+  const send = (text: string): void => {
+    void ask(text).then(() => inputRef.current?.focus());
   };
-
   return (
     <section className="card chat" aria-labelledby="chat-title">
       <h2 id="chat-title">Ask SaafHawa</h2>
-      <div className="log" role="log" aria-live="polite" aria-relevant="additions">
-        {messages.length === 0 && (
-          <p className="muted">Ask anything about smog, masks, purifiers or your plan.</p>
-        )}
-        {messages.map((m, i) => (
-          <p key={i} className={`bubble ${m.role}`}>
-            <span className="sr-only">{m.role === "user" ? "You: " : "SaafHawa: "}</span>
-            {m.text}
-          </p>
-        ))}
-        {busy && <p className="muted">SaafHawa is typing…</p>}
-      </div>
+      <ChatLog messages={messages} busy={busy} />
       <div className="button-row">
         {SUGGESTIONS.map((s) => (
-          <button
-            key={s}
-            type="button"
-            className="ghost"
-            onClick={() => void ask(s)}
-            disabled={busy}
-          >
+          <button key={s} type="button" className="ghost" onClick={() => send(s)} disabled={busy}>
             {s}
           </button>
         ))}
@@ -72,7 +59,7 @@ export default function ChatPanel({ context, language }: Props): ReactElement {
         className="chat-form"
         onSubmit={(e) => {
           e.preventDefault();
-          void ask(draft);
+          send(draft);
         }}
       >
         <label htmlFor="chat-input" className="sr-only">

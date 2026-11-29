@@ -1,3 +1,6 @@
+/**
+ * TTL cache: expiry and size cap.
+ */
 import { describe, expect, it } from "vitest";
 import { TtlCache } from "../../src/server/cache";
 

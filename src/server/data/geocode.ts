@@ -1,3 +1,6 @@
+/**
+ * Place search through the Open-Meteo geocoding API, limited to India and validated with Zod.
+ */
 import { z } from "zod";
 import type { Place } from "../../shared/types.js";
 import { fetchJson } from "../upstream.js";

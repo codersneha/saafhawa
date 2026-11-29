@@ -1,3 +1,6 @@
+/**
+ * HTTP API through supertest: routes, validation, error shapes, headers and static serving.
+ */
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";

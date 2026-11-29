@@ -1,3 +1,6 @@
+/**
+ * Browser API client: reply guards, error codes and offline handling.
+ */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fetchPlan, messageOf, searchPlaces, sendChat } from "../../../src/client/lib/api";
 import { DELHI, FAMILY } from "../../fixtures";

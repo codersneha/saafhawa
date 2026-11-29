@@ -7,6 +7,7 @@ const SECOND_MS = 1000;
 const MINUTE_MS = 60 * SECOND_MS;
 const HOUR_MS = 60 * MINUTE_MS;
 
+/** Operational limits, grouped by concern. */
 export const LIMITS = {
   /** Largest JSON body accepted by any endpoint. */
   bodySize: "16kb",

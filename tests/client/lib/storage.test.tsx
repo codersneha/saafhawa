@@ -1,4 +1,7 @@
 // @vitest-environment jsdom
+/**
+ * Saved household and place: round trip, and rejection of corrupted or tampered data.
+ */
 import { afterEach, describe, expect, it } from "vitest";
 import {
   DEFAULT_PROFILE,

@@ -1,3 +1,6 @@
+/**
+ * Today's progress on the plan and the day streak, read from the done tracker.
+ */
 import type { ReactElement } from "react";
 import type { Action } from "../../shared/types";
 import type { DoneTracker } from "../lib/progress";

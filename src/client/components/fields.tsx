@@ -1,5 +1,8 @@
+/**
+ * Labelled form controls (number, select, checkbox) shared by the household form, each with a
+ * programmatic label.
+ */
 import { useId, type ReactElement } from "react";
-import { entriesOf } from "../../shared/records";
 
 interface NumberFieldProps {
   label: string;
@@ -48,19 +51,21 @@ export function NumberField({
 interface SelectFieldProps<T extends string> {
   label: string;
   value: T;
-  options: Record<T, string>;
+  /** The allowed values, in display order (one of the shared constant arrays). */
+  values: readonly T[];
+  labels: Readonly<Record<T, string>>;
   onChange: (value: T) => void;
 }
 
-/** Labelled select built from a value → label map. */
+/** Labelled select over a fixed list of values; the chosen value is matched, never cast. */
 export function SelectField<T extends string>({
   label,
   value,
-  options,
+  values,
+  labels,
   onChange,
 }: SelectFieldProps<T>): ReactElement {
   const id = useId();
-  const entries = entriesOf(options);
   return (
     <div className="field">
       <label htmlFor={id}>{label}</label>
@@ -68,13 +73,13 @@ export function SelectField<T extends string>({
         id={id}
         value={value}
         onChange={(e) => {
-          const chosen = entries.find(([key]) => key === e.target.value);
-          if (chosen) onChange(chosen[0]);
+          const chosen = values.find((option) => option === e.target.value);
+          if (chosen !== undefined) onChange(chosen);
         }}
       >
-        {entries.map(([key, text]) => (
-          <option key={key} value={key}>
-            {text}
+        {values.map((option) => (
+          <option key={option} value={option}>
+            {labels[option]}
           </option>
         ))}
       </select>

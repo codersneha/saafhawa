@@ -1,3 +1,6 @@
+/**
+ * Number grounding: replies with numbers the engine did not compute are rejected.
+ */
 import { describe, expect, it } from "vitest";
 import { collectNumbers, isGrounded, numbersIn } from "../../../src/server/ai/grounding";
 import { cleanText } from "../../../src/server/ai/narrative";

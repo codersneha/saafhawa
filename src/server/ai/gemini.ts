@@ -1,3 +1,7 @@
+/**
+ * Gemini client: tries each model in the failover chain within a total time budget and returns
+ * the first valid reply.
+ */
 import { GoogleGenAI } from "@google/genai";
 import type { ChatMessage } from "../../shared/types.js";
 import { errorName } from "../errors.js";
@@ -26,6 +30,55 @@ export class AiUnavailableError extends Error {
   }
 }
 
+/** One conversation turn in the SDK's format. */
+interface Turn {
+  role: "user" | "model";
+  parts: { text: string }[];
+}
+
+/** What to send: the turns, the system instruction and, for JSON replies, the response schema. */
+interface Prompt {
+  contents: Turn[];
+  system: string;
+  schema?: object;
+}
+
+/**
+ * Tries each model in order until one returns non-empty text, giving each attempt what is left
+ * of the total time budget (capped per model). Failures are logged by error name only.
+ */
+async function generate(genai: GoogleGenAI, models: string[], prompt: Prompt): Promise<AiResult> {
+  const deadline = Date.now() + totalBudgetMs;
+  for (const model of models) {
+    const remaining = deadline - Date.now();
+    if (remaining < minAttemptMs) break;
+    try {
+      const response = await genai.models.generateContent({
+        model,
+        contents: prompt.contents,
+        config: {
+          systemInstruction: prompt.system,
+          temperature,
+          maxOutputTokens,
+          abortSignal: AbortSignal.timeout(Math.min(modelTimeoutMs, remaining)),
+          ...(prompt.schema
+            ? { responseMimeType: "application/json", responseJsonSchema: prompt.schema }
+            : {}),
+        },
+      });
+      const text = response.text?.trim();
+      if (text) return { text, model };
+    } catch (error) {
+      logger.warn("Gemini model failed", { model, error: errorName(error) });
+    }
+  }
+  throw new AiUnavailableError();
+}
+
+/** Chat history in the SDK's format; the assistant's turns become the model's. */
+const toTurns = (messages: ChatMessage[]): Turn[] =>
+  messages.map((m) => ({ role: m.role === "user" ? "user" : "model", parts: [{ text: m.text }] }));
+
 /**
  * Creates a Gemini client that tries each configured model in order and moves on when one
  * is rate-limited, overloaded, retired, slow or returns an empty answer.
@@ -34,47 +87,14 @@ export class AiUnavailableError extends Error {
  */
 export function createGeminiClient(apiKey: string, models: string[]): AiClient {
   const genai = new GoogleGenAI({ apiKey });
-
-  async function run(
-    contents: { role: "user" | "model"; parts: { text: string }[] }[],
-    system: string,
-    schema?: object,
-  ): Promise<AiResult> {
-    const deadline = Date.now() + totalBudgetMs;
-    for (const model of models) {
-      const remaining = deadline - Date.now();
-      if (remaining < minAttemptMs) break;
-      try {
-        const response = await genai.models.generateContent({
-          model,
-          contents,
-          config: {
-            systemInstruction: system,
-            temperature,
-            maxOutputTokens,
-            abortSignal: AbortSignal.timeout(Math.min(modelTimeoutMs, remaining)),
-            ...(schema ? { responseMimeType: "application/json", responseJsonSchema: schema } : {}),
-          },
-        });
-        const text = response.text?.trim();
-        if (text) return { text, model };
-      } catch (error) {
-        logger.warn("Gemini model failed", { model, error: errorName(error) });
-      }
-    }
-    throw new AiUnavailableError();
-  }
-
   return {
     generateJson: (system, user, schema) =>
-      run([{ role: "user", parts: [{ text: user }] }], system, schema),
-    generateText: (system, messages) =>
-      run(
-        messages.map((m) => ({
-          role: m.role === "user" ? "user" : "model",
-          parts: [{ text: m.text }],
-        })),
+      generate(genai, models, {
+        contents: toTurns([{ role: "user", text: user }]),
         system,
-      ),
+        schema,
+      }),
+    generateText: (system, messages) =>
+      generate(genai, models, { contents: toTurns(messages), system }),
   };
 }

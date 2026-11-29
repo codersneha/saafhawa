@@ -25,16 +25,18 @@ Browser (React 19, no UI framework)
 
 | Path                                 | Responsibility                                                                       |
 | ------------------------------------ | ------------------------------------------------------------------------------------ |
-| `src/shared/`                        | Domain types, CPCB AQI, forecast analysis, impact maths, action rules, plan assembly |
+| `src/shared/model/`                  | Domain types and allowed-value lists: household, air, plan, error codes              |
+| `src/shared/actions/`                | Action rules by pillar and the registry that runs them in order                      |
+| `src/shared/`                        | CPCB AQI, forecast analysis, impact constants, dose model, advisory, plan assembly   |
 | `src/server/app.ts`                  | Composes middleware, routes and static hosting                                       |
 | `src/server/middleware.ts`           | Request ids, CSP and security headers, same-site check, JSON-only, rate limits       |
 | `src/server/limits.ts`               | Every operational limit: body size, rate limits, timeouts, cache lifetimes           |
 | `src/server/logger.ts`               | One-line JSON logs with Cloud Logging severity; the only console writer              |
 | `src/server/routes/error-handler.ts` | Maps errors to `{ error, code }` responses; logs 5xx with the request id             |
-| `src/server/routes/handlers.ts`      | Places, plan and chat handlers; error mapping                                        |
+| `src/server/routes/handlers.ts`      | One handler factory each for places, plan and chat                                   |
 | `src/server/data/`                   | Open-Meteo air quality, weather and geocoding clients                                |
 | `src/server/ai/`                     | Gemini client, prompts, grounding, narrative merge, fallback text                    |
 | `src/server/upstream.ts`             | Allow-listed, time-limited, validated fetch                                          |
-| `src/client/components/`             | Form sections, plan results, actions with "how this is worked out", progress, myths  |
-| `src/client/lib/`                    | Checked API client, validated storage, `usePlan`, `usePlaceSearch`, done-today log   |
+| `src/client/components/`             | Plan form and its sections (`profile/`), results, actions with their maths, progress |
+| `src/client/lib/`                    | API client and type guards, validated storage, hooks, combobox keys, done-today log  |
 | `tests/`                             | Unit, API, component and accessibility tests                                         |

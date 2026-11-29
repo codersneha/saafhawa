@@ -1,3 +1,6 @@
+/**
+ * Gemini client: model failover, time budget and error handling with the SDK mocked.
+ */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const generateContent = vi.fn();

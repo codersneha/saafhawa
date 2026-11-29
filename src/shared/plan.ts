@@ -1,78 +1,28 @@
-import { buildActions } from "./actions.js";
-import { carSwapSavings } from "./alternatives.js";
+/**
+ * The engine entry point: turns a reading, a forecast and a household into the computed facts
+ * every other layer uses.
+ */
+import { buildActions } from "./actions/registry.js";
+import { carSwapSavings } from "./actions/commute.js";
 import { buildAdvisory } from "./advisory.js";
 import { categoryLevel, computeCpcbAqi, trailingMean } from "./cpcb.js";
 import { analyseWindows, assessSmogTrap } from "./forecast.js";
-import {
-  BREATHING_M3_PER_HOUR,
-  HABIT_BREATHING,
-  INDOOR,
-  MODE_BREATHING,
-  MODE_EXPOSURE_FACTOR,
-  N95_REDUCTION,
-  ROOM_VOLUME_M3,
-  indoorRatio,
-  inhaledDose,
-  percentCut,
-  round1,
-} from "./impact.js";
-import type { AirReading, Place, PlanFacts, Profile, Totals, Windows } from "./types.js";
+import { dailyDose, type DoseContext } from "./dose.js";
+import { percentCut, round1 } from "./impact.js";
+import type { AirReading, Place, PlanFacts, Profile, Totals } from "./types.js";
 
 /** WHO 2021 24-hour PM2.5 guideline in µg/m³. */
 const WHO_PM25_24H = 15;
 /** µg/m³ of PM2.5 breathed for a day that roughly equals one cigarette (Berkeley Earth, 2015). */
 const PM25_PER_CIGARETTE = 22;
 const HOURS_PER_DAY = 24;
-/** Hours a person spends asleep in the filtered bedroom. */
-const SLEEP_HOURS = 8;
 
+/** Thrown when the forecast has no usable PM2.5, so no honest plan can be built. */
 export class InsufficientDataError extends Error {
   constructor() {
     super("The air-quality forecast for this place has no usable PM2.5 data right now.");
     this.name = "InsufficientDataError";
   }
-}
-
-interface DoseContext {
-  profile: Profile;
-  pm25: number;
-  windows: Windows;
-  maskAdvised: boolean;
-}
-
-interface DayDose {
-  outdoor: number;
-  commute: number;
-  home: number;
-}
-
-/** Daily inhaled PM2.5 dose for the main adult, before or after following the plan. */
-function dailyDose(context: DoseContext, followPlan: boolean): DayDose {
-  const { profile, pm25, windows, maskAdvised } = context;
-  const masked = followPlan && maskAdvised ? 1 - N95_REDUCTION : 1;
-  const outdoorHours = profile.outdoorHabit === "none" ? 0 : profile.outdoorMinutes / 60;
-  const usual = windows.slots.find((s) => s.slot === profile.preferredSlot)?.avgPm25 ?? pm25;
-  const outdoorC = followPlan ? Math.min(usual, windows.bestHour.pm25) : usual;
-  const commuteHours = profile.commuteMode === "none" ? 0 : (profile.commuteMinutes * 2) / 60;
-  const volume = ROOM_VOLUME_M3[profile.roomSize];
-  const cadr = followPlan ? Math.max(profile.purifierCadr, INDOOR.defaultCadr) : 0;
-  const homeHours = Math.max(0, HOURS_PER_DAY - outdoorHours - commuteHours);
-  // The filter cleans one closed bedroom, so it only counts for the hours spent asleep there.
-  const filteredHours = Math.min(SLEEP_HOURS, homeHours);
-  const unfiltered = indoorRatio(INDOOR.airChangesClosed, 0, volume);
-  const filtered = indoorRatio(INDOOR.airChangesClosed, cadr, volume);
-  const homeFactor =
-    (filteredHours * filtered + (homeHours - filteredHours) * unfiltered) / (homeHours || 1);
-  return {
-    outdoor: inhaledDose(outdoorC, HABIT_BREATHING[profile.outdoorHabit], outdoorHours, masked),
-    commute: inhaledDose(
-      pm25,
-      MODE_BREATHING[profile.commuteMode],
-      commuteHours,
-      MODE_EXPOSURE_FACTOR[profile.commuteMode] * masked,
-    ),
-    home: inhaledDose(pm25, BREATHING_M3_PER_HOUR.resting, homeHours, homeFactor),
-  };
 }
 
 /**
@@ -81,9 +31,8 @@ function dailyDose(context: DoseContext, followPlan: boolean): DayDose {
  */
 function computeTotals(context: DoseContext): Totals {
   const { profile } = context;
-  const sum = (d: DayDose): number => d.outdoor + d.commute + d.home;
-  const before = sum(dailyDose(context, false));
-  const after = sum(dailyDose(context, true));
+  const before = dailyDose(context, false);
+  const after = dailyDose(context, true);
   const savings = profile.commuteMode === "car" ? carSwapSavings(profile.commuteKm) : null;
   return {
     exposureCutPct: percentCut(before, after),
@@ -103,7 +52,8 @@ export function buildFacts(place: Place, reading: AirReading, profile: Profile):
 
   const cpcb = computeCpcbAqi(reading.hourly, reading.current, reading.observedAt);
   const pm25Avg24h = Math.round(
-    trailingMean(reading.hourly, "pm25", HOURS_PER_DAY, reading.observedAt) ?? pm25Now,
+    trailingMean(reading.hourly, "pm25", { hours: HOURS_PER_DAY, until: reading.observedAt }) ??
+      pm25Now,
   );
   const level = categoryLevel(cpcb.category);
   const actions = buildActions({ profile, level, windows, observedAt: reading.observedAt });

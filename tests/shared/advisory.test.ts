@@ -1,3 +1,6 @@
+/**
+ * Health advisory: category statements and the sensitive-member rule.
+ */
 import { describe, expect, it } from "vitest";
 import { buildAdvisory } from "../../src/shared/advisory";
 import { SENIOR_METRO } from "../fixtures";

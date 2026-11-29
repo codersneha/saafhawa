@@ -1,3 +1,6 @@
+/**
+ * Lays out a finished plan: snapshot, forecast, day plan, actions, totals, notice and chat.
+ */
 import { lazy, Suspense, type RefObject, type ReactElement } from "react";
 import type { PlanResponse, Profile } from "../../shared/types";
 import type { DoneTracker } from "../lib/progress";

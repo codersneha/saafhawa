@@ -1,4 +1,9 @@
+/**
+ * Saves and restores the last household and place. Restored data is validated field by field,
+ * never trusted.
+ */
 import { isRecord } from "../../shared/records";
+import { isPlace } from "./guards";
 import {
   COMMUTE_MODES,
   COOKING_FUELS,
@@ -14,6 +19,7 @@ import {
 
 const KEY = "saafhawa:v1";
 
+/** A typical city household, used on first visit and when saved data is invalid. */
 export const DEFAULT_PROFILE: Profile = {
   adults: 2,
   children: 1,
@@ -49,6 +55,10 @@ const CHOICES: Partial<Record<keyof Profile, readonly string[]>> = {
   roomSize: ROOM_SIZES,
 };
 
+/** True when `key` names a profile field. */
+const isProfileKey = (key: string): key is keyof Profile => key in DEFAULT_PROFILE;
+
+/** True when a stored value is still valid for its profile field. */
 function isValidField(key: keyof Profile, value: unknown): boolean {
   if (key === "conditions") {
     return Array.isArray(value) && value.every((c) => HEALTH_CONDITIONS.some((h) => h === c));
@@ -62,20 +72,20 @@ function isValidField(key: keyof Profile, value: unknown): boolean {
 export function restoreProfile(value: unknown): Profile {
   if (!isRecord(value)) return DEFAULT_PROFILE;
   const valid = Object.entries(value).filter(
-    ([key, field]) => key in DEFAULT_PROFILE && isValidField(key as keyof Profile, field),
+    ([key, field]) => isProfileKey(key) && isValidField(key, field),
   );
   return { ...DEFAULT_PROFILE, ...Object.fromEntries(valid) };
 }
 
 /** A stored place, or null unless it has a name, a region and numeric coordinates. */
 export function restorePlace(value: unknown): Place | null {
-  if (!isRecord(value)) return null;
-  const { name, region, latitude, longitude } = value;
-  return typeof name === "string" &&
-    typeof region === "string" &&
-    typeof latitude === "number" &&
-    typeof longitude === "number"
-    ? { name, region, latitude, longitude }
+  return isPlace(value)
+    ? {
+        name: value.name,
+        region: value.region,
+        latitude: value.latitude,
+        longitude: value.longitude,
+      }
     : null;
 }
 

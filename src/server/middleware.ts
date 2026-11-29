@@ -1,3 +1,7 @@
+/**
+ * Cross-cutting HTTP middleware: request IDs, security headers, same-site check, JSON-only
+ * bodies, rate limits and the error shape.
+ */
 import type { RequestHandler } from "express";
 import { rateLimit } from "express-rate-limit";
 import helmet from "helmet";
@@ -9,10 +13,9 @@ import { LIMITS } from "./limits.js";
 export function sendError(
   res: Parameters<RequestHandler>[1],
   status: number,
-  code: ErrorCode,
-  message: string,
+  body: { code: ErrorCode; error: string },
 ): void {
-  res.status(status).json({ error: message, code });
+  res.status(status).json({ error: body.error, code: body.code });
 }
 
 /** Gives every request an id, echoed in `x-request-id` and attached to error logs. */
@@ -50,7 +53,7 @@ export const permissionsPolicy: RequestHandler = (_req, res, next) => {
 /** Rejects requests sent from other websites so they cannot spend this app's Gemini quota. */
 export const sameSiteOnly: RequestHandler = (req, res, next) => {
   if (req.get("sec-fetch-site") === "cross-site") {
-    sendError(res, 403, "cross_site", "Cross-site requests are not allowed.");
+    sendError(res, 403, { code: "cross_site", error: "Cross-site requests are not allowed." });
     return;
   }
   next();
@@ -59,7 +62,7 @@ export const sameSiteOnly: RequestHandler = (req, res, next) => {
 /** Accepts only JSON bodies on POST endpoints. */
 export const requireJson: RequestHandler = (req, res, next) => {
   if (!req.is("application/json")) {
-    sendError(res, 415, "unsupported_media_type", "Send JSON.");
+    sendError(res, 415, { code: "unsupported_media_type", error: "Send JSON." });
     return;
   }
   next();
@@ -73,7 +76,10 @@ export function limiter(limit: number): RequestHandler {
     standardHeaders: "draft-8",
     legacyHeaders: false,
     handler: (_req, res) => {
-      sendError(res, 429, "rate_limited", "Too many requests. Please wait a minute and try again.");
+      sendError(res, 429, {
+        code: "rate_limited",
+        error: "Too many requests. Please wait a minute and try again.",
+      });
     },
   });
 }

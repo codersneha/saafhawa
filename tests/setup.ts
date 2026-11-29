@@ -1,3 +1,6 @@
+/**
+ * Test setup: jest-dom matchers and a working in-memory localStorage for jsdom tests.
+ */
 import "@testing-library/jest-dom/vitest";
 
 /**

@@ -1,4 +1,7 @@
 // @vitest-environment jsdom
+/**
+ * Done tracker: marking actions, pruning old days and counting the streak.
+ */
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 import {
