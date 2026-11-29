@@ -20,25 +20,40 @@ Google Gemini via the @google/genai SDK, server-side only on Cloud Run, with mod
 
 ## LinkedIn post draft
 
-Winter smog is back, and an AQI number alone doesn't tell a family what to do.
+```text
+"Can my child play outside this evening?"
 
-For #PromptWars Challenge 6 I built **SaafHawa**, a Gemini-powered Urban Air Quality Assistant for Indian families and communities.
+Every winter, parents in Delhi, Lucknow and Kolkata ask some version of this. An AQI number doesn't answer it.
 
-What it does:
-• Reads live air for any Indian city and computes the official CPCB AQI
-• Finds today's cleanest and smoggiest hours and builds a morning/afternoon/evening plan
-• Gives a low-emission routine, indoor air hacks and sustainable swaps for _your_ household
-• Shows the impact of each choice (% less PM2.5 breathed, kg CO₂ and ₹ saved) with a "How this is worked out" note
-• Lets families tick off what they did today and keep a streak, and busts common smog myths
-• Writes a WhatsApp notice for your society or school group, in English or Hindi
+So for #PromptWars Challenge 6, I built SaafHawa to answer it.
+
+You tell it your city and how your family lives: kids, grandparents, asthma, car or metro, LPG or a wood stove. It reads the live air and gives you a plan for today.
+
+When I tested it, New Delhi's AQI was 349. Breathing Lucknow's air for a day worked out to about 7.5 cigarettes.
+
+What you get:
+- The official CPCB AQI, plus today's cleanest and smoggiest hour
+- A morning, afternoon and evening plan for your household
+- Indoor fixes, like sizing a DIY filter fan to your bedroom
+- Swaps like metro instead of car, with the kg of CO₂ and the ₹ you save
+- The maths behind every number, a WhatsApp note for your housing society, in English or Hindi
 
 How I built it:
-🛠 Tools: Claude Code for planning, coding and testing; Google Gemini (@google/genai) inside the app; Open-Meteo/CAMS for live data; Cloud Run for hosting.
-🏗 Architecture: a pure TypeScript engine computes every number; Gemini only explains them. A grounding check throws out any figure the model invents, and a built-in fallback keeps the app running without AI.
-🧠 Prompt flow: I started from the problem statement, mapped each phrase to a feature, then iterated prompts for structured JSON output, delimiters against prompt injection, and per-household personalisation.
-✅ 111 automated tests (~98% coverage), axe accessibility audits, CodeQL, strict CSP and rate limits.
 
-What GenAI did vs me: AI wrote most of the code and drafts; I chose the scope, the CPCB method, the impact model and reviewed every output.
+Tools: Claude Code for planning, code and tests. Google Gemini inside the app. Open-Meteo (Copernicus CAMS) for live air data. Google Cloud Run to host it.
 
-🔗 Live: https://saafhawa-13360052787.asia-south1.run.app · Code: https://github.com/codersneha/saafhawa
-#PromptWars #GoogleGemini #AirQuality #BuildWithAI #Hack2Skill
+Architecture: a TypeScript engine computes every number. Gemini only writes the words. If Gemini's text has a number the engine didn't compute, that text gets thrown out and replaced.
+
+Prompt flow: I split the problem statement into phrases and mapped each one to a feature. Then I kept iterating on the prompts until Gemini returned clean JSON, ignored any instructions hidden in the data, and wrote for that one household instead of everyone.
+
+What AI did vs me: AI wrote most of the code. I chose the scope, the CPCB method and the impact model, and I checked every number the app shows.
+
+111 automated tests, with an accessibility audit on every build.
+
+Try it with your city: https://saafhawa-13360052787.asia-south1.run.app
+Code: https://github.com/codersneha/saafhawa
+
+Which city should I run through it next?
+
+#PromptWars #GoogleGemini #AirQuality
+```
