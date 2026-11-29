@@ -1,4 +1,4 @@
-import type { Action, CommuteMode, Impact, Pillar } from "./types.js";
+import type { Action, CommuteMode, Impact } from "./types.js";
 
 export const MODE_LABEL: Record<CommuteMode, string> = {
   none: "no commute",
@@ -12,18 +12,16 @@ export const MODE_LABEL: Record<CommuteMode, string> = {
 };
 
 /** Builds an exposure impact, filling `{v}` in the template with the percentage. */
-export function exposure(value: number, text: string): Impact {
-  return { metric: "exposure", value, unit: "%", text: text.replace("{v}", `${value}%`) };
+export function exposure(value: number, text: string, basis: string): Impact {
+  return { metric: "exposure", value, unit: "%", text: text.replace("{v}", `${value}%`), basis };
+}
+
+/** Builds a daily CO₂ impact. */
+export function co2Saved(value: number, text: string, basis: string): Impact {
+  return { metric: "co2", value, unit: "kg CO₂/day", text, basis };
 }
 
 /** Builds an action record; cost defaults to free. */
-export function action(
-  id: string,
-  pillar: Pillar,
-  title: string,
-  why: string,
-  impact: Impact,
-  cost: Action["cost"] = "free",
-): Action {
-  return { id, pillar, title, why, impact, cost };
+export function action(spec: Omit<Action, "cost"> & { cost?: Action["cost"] }): Action {
+  return { cost: "free", ...spec };
 }

@@ -1,4 +1,4 @@
-import { action, exposure, MODE_LABEL } from "./action-helpers.js";
+import { action, co2Saved, exposure, MODE_LABEL } from "./action-helpers.js";
 import {
   CARPOOL_OCCUPANTS,
   CLEAN_COOKING_REDUCTION,
@@ -33,28 +33,31 @@ function commuteSwap(profile: Profile): Action | null {
   const mode = profile.commuteMode;
   if (mode === "car") {
     const { co2, rupees } = carSwapSavings(profile.commuteKm);
-    return action(
-      "swap-car",
-      "alternative",
-      "Take the metro or bus instead of driving",
-      "Vehicle exhaust is a major source of winter PM2.5 and NO₂ in Indian cities; fewer cars means less smog for everyone.",
-      {
-        metric: "co2",
-        value: co2,
-        unit: "kg CO₂/day",
-        text: `Saves about ${co2} kg CO₂ a day and ₹${rupees} a month`,
-      },
-    );
+    return action({
+      id: "swap-car",
+      pillar: "alternative",
+      title: "Take the metro or bus instead of driving",
+      why: "Vehicle exhaust is a major source of winter PM2.5 and NO₂ in Indian cities; fewer cars means less smog for everyone.",
+      impact: co2Saved(
+        co2,
+        `Saves about ${co2} kg CO₂ a day and ₹${rupees} a month`,
+        `${profile.commuteKm} km each way × 2 trips × (${CO2_KG_PER_KM.car} kg CO₂/km by car − ${SWAP_CO2_PER_KM} by bus or metro). Money: (₹${RUPEES_PER_KM.car}/km running cost − ₹${SWAP_RUPEES_PER_KM}/km fare) × ${profile.commuteKm * 2} km × ${WORKDAYS_PER_MONTH} workdays.`,
+      ),
+    });
   }
   if (mode === "two_wheeler" || mode === "auto") {
     const cut = percentCut(MODE_EXPOSURE_FACTOR[mode], MODE_EXPOSURE_FACTOR.bus);
-    return action(
-      "swap-open-vehicle",
-      "alternative",
-      `Swap the ${MODE_LABEL[mode]} for a closed bus or metro`,
-      "Open vehicles sit in the exhaust plume of traffic; enclosed public transport keeps you out of it.",
-      exposure(cut, "About {v} less PM2.5 inhaled on the commute"),
-    );
+    return action({
+      id: "swap-open-vehicle",
+      pillar: "alternative",
+      title: `Swap the ${MODE_LABEL[mode]} for a closed bus or metro`,
+      why: "Open vehicles sit in the exhaust plume of traffic; enclosed public transport keeps you out of it.",
+      impact: exposure(
+        cut,
+        "About {v} less PM2.5 inhaled on the commute",
+        `On-road studies put in-vehicle PM2.5 at about ${MODE_EXPOSURE_FACTOR[mode]}× the city average on a ${MODE_LABEL[mode]} and ${MODE_EXPOSURE_FACTOR.bus}× in an enclosed bus, so the cut is 1 − ${MODE_EXPOSURE_FACTOR.bus}/${MODE_EXPOSURE_FACTOR[mode]}.`,
+      ),
+    });
   }
   return null;
 }
@@ -67,59 +70,64 @@ export function alternativeActions(profile: Profile): Action[] {
   if (profile.commuteMode === "car") {
     const co2 = round1(CO2_KG_PER_KM.car * profile.commuteKm * 2 * (1 - 1 / CARPOOL_OCCUPANTS));
     actions.push(
-      action(
-        "carpool",
-        "alternative",
-        "On driving days, carpool with two colleagues",
-        "Sharing a ride splits the same exhaust between three people.",
-        {
-          metric: "co2",
-          value: co2,
-          unit: "kg CO₂/day",
-          text: `Cuts your share by about ${co2} kg CO₂ a day`,
-        },
-      ),
+      action({
+        id: "carpool",
+        pillar: "alternative",
+        title: "On driving days, carpool with two colleagues",
+        why: "Sharing a ride splits the same exhaust between three people.",
+        impact: co2Saved(
+          co2,
+          `Cuts your share by about ${co2} kg CO₂ a day`,
+          `${CO2_KG_PER_KM.car} kg CO₂/km × ${profile.commuteKm * 2} km a day, shared by ${CARPOOL_OCCUPANTS} people, so your share falls by two thirds.`,
+        ),
+      }),
     );
   }
   if (profile.commuteMode === "walk" || profile.commuteMode === "cycle") {
     actions.push(
-      action(
-        "quiet-route",
-        "alternative",
-        "Choose side streets and park routes",
-        "PM2.5 drops quickly a few metres away from heavy traffic.",
-        exposure(Math.round(QUIET_ROUTE_REDUCTION * 100), "About {v} less PM2.5 on the route"),
-      ),
+      action({
+        id: "quiet-route",
+        pillar: "alternative",
+        title: "Choose side streets and park routes",
+        why: "PM2.5 drops quickly a few metres away from heavy traffic.",
+        impact: exposure(
+          Math.round(QUIET_ROUTE_REDUCTION * 100),
+          "About {v} less PM2.5 on the route",
+          `Roadside studies find PM2.5 a few streets away from heavy traffic about ${Math.round(QUIET_ROUTE_REDUCTION * 100)}% lower than on the main road; this is a mid-range value.`,
+        ),
+      }),
     );
   }
   if (profile.cookingFuel === "biomass" || profile.cookingFuel === "kerosene") {
     actions.push(
-      action(
-        "clean-cooking",
-        "alternative",
-        "Switch cooking to LPG or an induction cooktop",
-        "Wood, dung and kerosene smoke is one of the largest indoor PM2.5 sources in Indian homes; PMUY can subsidise LPG.",
-        exposure(
+      action({
+        id: "clean-cooking",
+        pillar: "alternative",
+        title: "Switch cooking to LPG or an induction cooktop",
+        why: "Wood, dung and kerosene smoke is one of the largest indoor PM2.5 sources in Indian homes; PMUY can subsidise LPG.",
+        impact: exposure(
           Math.round(CLEAN_COOKING_REDUCTION * 100),
           "About {v} less household PM2.5 exposure",
+          `Household air pollution studies in India find PM2.5 exposure falls by about ${Math.round(CLEAN_COOKING_REDUCTION * 100)}% after moving from solid fuel or kerosene to LPG or electric cooking.`,
         ),
-        "invest",
-      ),
+        cost: "invest",
+      }),
     );
   }
   if (profile.heating === "coal_wood") {
     actions.push(
-      action(
-        "clean-heating",
-        "alternative",
-        "Replace the angithi with an electric heater",
-        "Burning coal or wood indoors adds smoke and carbon monoxide to a closed winter room.",
-        exposure(
+      action({
+        id: "clean-heating",
+        pillar: "alternative",
+        title: "Replace the angithi with an electric heater",
+        why: "Burning coal or wood indoors adds smoke and carbon monoxide to a closed winter room.",
+        impact: exposure(
           Math.round(CLEAN_HEATING_REDUCTION * 100),
           "About {v} less indoor PM2.5 while heating",
+          `An electric heater burns nothing in the room; about ${Math.round(CLEAN_HEATING_REDUCTION * 100)}% lower indoor PM2.5 during heating hours is a conservative estimate.`,
         ),
-        "invest",
-      ),
+        cost: "invest",
+      }),
     );
   }
   if (actions.length === 0) actions.push(keepItUp(profile));
@@ -129,16 +137,15 @@ export function alternativeActions(profile: Profile): Action[] {
 function keepItUp(profile: Profile): Action {
   const km = Math.max(profile.commuteKm, 1) * 2;
   const co2 = round1((CO2_KG_PER_KM.car - CO2_KG_PER_KM[profile.commuteMode]) * km);
-  return action(
-    "keep-it-up",
-    "alternative",
-    "Keep your low-emission habits and share them",
-    `Your ${MODE_LABEL[profile.commuteMode]} commute and clean fuel already beat a car-and-solid-fuel household.`,
-    {
-      metric: "co2",
-      value: co2,
-      unit: "kg CO₂/day",
-      text: `You avoid about ${co2} kg CO₂ a day versus driving`,
-    },
-  );
+  return action({
+    id: "keep-it-up",
+    pillar: "alternative",
+    title: "Keep your low-emission habits and share them",
+    why: `Your ${MODE_LABEL[profile.commuteMode]} commute and clean fuel already beat a car-and-solid-fuel household.`,
+    impact: co2Saved(
+      co2,
+      `You avoid about ${co2} kg CO₂ a day versus driving`,
+      `${km} km a day × (${CO2_KG_PER_KM.car} kg CO₂/km by car − ${CO2_KG_PER_KM[profile.commuteMode]} by ${MODE_LABEL[profile.commuteMode]}).`,
+    ),
+  });
 }

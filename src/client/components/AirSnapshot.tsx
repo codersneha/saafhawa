@@ -50,6 +50,12 @@ export function AirSnapshot({
             </dd>
           </div>
           <div>
+            <dt>Breathing this air for a day</dt>
+            <dd>
+              ≈ {air.cigarettes} cigarettes <span className="muted">(Berkeley Earth estimate)</span>
+            </dd>
+          </div>
+          <div>
             <dt>Main pollutant</dt>
             <dd>{POLLUTANT_NAMES[air.cpcb.dominant]}</dd>
           </div>

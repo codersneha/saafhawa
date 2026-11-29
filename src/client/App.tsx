@@ -1,16 +1,48 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Place, PlanResponse, Profile } from "../shared/types";
-import { ActionList } from "./components/ActionList";
-import { AirSnapshot } from "./components/AirSnapshot";
-import { CommunityNotice } from "./components/CommunityNotice";
-import { DayPlan } from "./components/DayPlan";
-import { ImpactSummary } from "./components/ImpactSummary";
 import { LocationPicker } from "./components/LocationPicker";
+import { PlanResults } from "./components/PlanResults";
 import { ProfileForm } from "./components/ProfileForm";
 import { fetchPlan, messageOf } from "./lib/api";
+import { useDoneLog } from "./lib/progress";
 import { loadSaved, save } from "./lib/storage";
 
-const ChatPanel = lazy(() => import("./components/ChatPanel"));
+function SiteHeader() {
+  return (
+    <header className="site-header">
+      <div className="brand">
+        <img src="/favicon.svg" alt="" width="36" height="36" />
+        <div>
+          <p className="brand-name">SaafHawa</p>
+          <p className="tagline">Live winter-smog plans for Indian families and communities</p>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+function SiteFooter() {
+  return (
+    <footer className="site-footer">
+      <p>
+        Air data: Open-Meteo / Copernicus CAMS (modelled). AQI per CPCB National Air Quality Index.
+        Guidance is general information, not medical advice.
+      </p>
+    </footer>
+  );
+}
+
+function EmptyState() {
+  return (
+    <section className="card empty">
+      <h2>Your plan will appear here</h2>
+      <p>
+        You'll get the live CPCB AQI, the cleanest hours today, a low-emission routine, indoor air
+        hacks and sustainable swaps, each with its impact on your family's exposure, CO₂ and money.
+      </p>
+    </section>
+  );
+}
 
 /** Single-page app: household form on one side, live plan on the other. */
 export function App() {
@@ -21,6 +53,7 @@ export function App() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const resultsRef = useRef<HTMLHeadingElement>(null);
+  const tracker = useDoneLog();
 
   useEffect(() => save({ profile, place }), [profile, place]);
   useEffect(() => {
@@ -44,21 +77,12 @@ export function App() {
     }
   };
 
-  const facts = plan?.facts;
   return (
     <>
       <a className="skip-link" href="#main">
         Skip to main content
       </a>
-      <header className="site-header">
-        <div className="brand">
-          <img src="/favicon.svg" alt="" width="36" height="36" />
-          <div>
-            <p className="brand-name">SaafHawa</p>
-            <p className="tagline">Live winter-smog plans for Indian families and communities</p>
-          </div>
-        </div>
-      </header>
+      <SiteHeader />
       <main id="main" className="layout">
         <form className="card form" onSubmit={submit} aria-labelledby="form-title" noValidate>
           <h1 id="form-title">Plan a cleaner-air day</h1>
@@ -84,67 +108,19 @@ export function App() {
             </p>
           )}
         </form>
-
         <div className="results" aria-busy={loading} aria-live="polite">
-          {!facts && !loading && (
-            <section className="card empty">
-              <h2>Your plan will appear here</h2>
-              <p>
-                You'll get the live CPCB AQI, the cleanest hours today, a low-emission routine,
-                indoor air hacks and sustainable swaps, each with its impact on your family's
-                exposure, CO₂ and money.
-              </p>
-            </section>
-          )}
-          {plan && facts && (
-            <>
-              <h2 className="sr-only" tabIndex={-1} ref={resultsRef}>
-                Your plan for {facts.place.name}
-              </h2>
-              <p className={`ai-badge ${plan.ai.mode}`}>
-                {plan.ai.mode === "gemini"
-                  ? `Explanations written by Google Gemini (${plan.ai.model ?? "model"}); every number is computed by SaafHawa.`
-                  : "AI is unavailable right now, so this plan uses SaafHawa's built-in guidance. All numbers are still live."}
-              </p>
-              <AirSnapshot
-                facts={facts}
-                briefing={plan.narrative.briefing}
-                lang={plan.ai.language}
-              />
-              <ImpactSummary totals={facts.totals} />
-              <DayPlan
-                facts={facts}
-                dayPlan={plan.narrative.dayPlan}
-                hourly={plan.hourly}
-                lang={plan.ai.language}
-              />
-              <ActionList
-                actions={facts.actions}
-                why={plan.narrative.why}
-                lang={plan.ai.language}
-              />
-              <CommunityNotice text={plan.narrative.communityNotice} lang={plan.ai.language} />
-              <Suspense fallback={<p className="muted">Loading chat…</p>}>
-                <ChatPanel
-                  language={profile.language}
-                  context={{
-                    placeName: facts.place.name,
-                    cpcbAqi: facts.air.cpcb.aqi,
-                    category: facts.air.cpcb.category,
-                    pm25: facts.air.pm25Avg24h,
-                  }}
-                />
-              </Suspense>
-            </>
+          {!plan && !loading && <EmptyState />}
+          {plan && (
+            <PlanResults
+              plan={plan}
+              language={profile.language}
+              tracker={tracker}
+              headingRef={resultsRef}
+            />
           )}
         </div>
       </main>
-      <footer className="site-footer">
-        <p>
-          Air data: Open-Meteo / Copernicus CAMS (modelled). AQI per CPCB National Air Quality
-          Index. Guidance is general information, not medical advice.
-        </p>
-      </footer>
+      <SiteFooter />
     </>
   );
 }

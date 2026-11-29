@@ -1,10 +1,13 @@
 import type { Action, Language, Pillar } from "../../shared/types";
 import { PILLAR_LABELS } from "../lib/labels";
+import type { DoneTracker } from "../lib/progress";
+import { ProgressCard } from "./ProgressCard";
 
 interface Props {
   actions: Action[];
   why: Record<string, string>;
   lang: Language;
+  tracker: DoneTracker;
 }
 
 const COST_LABEL: Record<Action["cost"], string> = {
@@ -15,10 +18,36 @@ const COST_LABEL: Record<Action["cost"], string> = {
 
 const PILLARS: Pillar[] = ["routine", "indoor", "alternative"];
 
-/** The three pillars of the challenge, each action with its reason and computed impact. */
-export function ActionList({ actions, why, lang }: Props) {
+function ActionItem({ item, why, lang, tracker }: { item: Action } & Omit<Props, "actions">) {
+  const done = tracker.done.has(item.id);
+  return (
+    <li className={done ? "action done" : "action"}>
+      <h3>{item.title}</h3>
+      <p lang={why[item.id] ? lang : "en"}>{why[item.id] ?? item.why}</p>
+      <p className="impact">
+        <span className="impact-label">Your impact:</span> {item.impact.text}
+        <span className="muted"> (estimate)</span>
+      </p>
+      <details className="basis">
+        <summary>How this is worked out</summary>
+        <p>{item.impact.basis}</p>
+      </details>
+      <div className="action-footer">
+        <p className={`cost cost-${item.cost}`}>{COST_LABEL[item.cost]}</p>
+        <label className="done-toggle">
+          <input type="checkbox" checked={done} onChange={() => tracker.toggle(item.id)} />I did
+          this today
+        </label>
+      </div>
+    </li>
+  );
+}
+
+/** The three pillars of the challenge, each action with its reason, computed impact and the maths. */
+export function ActionList({ actions, why, lang, tracker }: Props) {
   return (
     <>
+      <ProgressCard actions={actions} tracker={tracker} />
       {PILLARS.map((pillar) => {
         const list = actions.filter((a) => a.pillar === pillar);
         if (list.length === 0) return null;
@@ -29,15 +58,7 @@ export function ActionList({ actions, why, lang }: Props) {
             <p className="lead">{intro}</p>
             <ul className="actions">
               {list.map((a) => (
-                <li key={a.id} className="action">
-                  <h3>{a.title}</h3>
-                  <p lang={why[a.id] ? lang : "en"}>{why[a.id] ?? a.why}</p>
-                  <p className="impact">
-                    <span className="impact-label">Your impact:</span> {a.impact.text}
-                    <span className="muted"> (estimate)</span>
-                  </p>
-                  <p className={`cost cost-${a.cost}`}>{COST_LABEL[a.cost]}</p>
-                </li>
+                <ActionItem key={a.id} item={a} why={why} lang={lang} tracker={tracker} />
               ))}
             </ul>
           </section>

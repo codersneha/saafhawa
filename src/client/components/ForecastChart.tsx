@@ -13,6 +13,12 @@ const HEIGHT = 200;
 const PAD_BOTTOM = 28;
 const LABEL_EVERY = 3;
 
+function markerFor(time: string, best: string, worst: string): string {
+  if (time === best) return "best";
+  if (time === worst) return "worst";
+  return "";
+}
+
 /** Bar chart of the next 24 hours of PM2.5, with a data table for screen readers. */
 export function ForecastChart({ hourly, bestTime, worstTime }: Props) {
   const points = hourly.filter((p): p is { time: string; pm25: number } => p.pm25 !== null);
@@ -30,7 +36,7 @@ export function ForecastChart({ hourly, bestTime, worstTime }: Props) {
         {points.map((p, i) => {
           const h = ((HEIGHT - PAD_BOTTOM) * p.pm25) / max;
           const tone = CATEGORY_STYLE[categoryOf(subIndex("pm25", p.pm25))].tone;
-          const marker = p.time === bestTime ? "best" : p.time === worstTime ? "worst" : "";
+          const marker = markerFor(p.time, bestTime, worstTime);
           return (
             <g key={p.time}>
               <rect

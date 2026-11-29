@@ -95,6 +95,32 @@ describe("buildFacts personalisation", () => {
     for (const a of facts.actions) expect(a.impact.text).toContain(String(a.impact.value));
   });
 
+  it("explains the maths behind every action for every kind of household", () => {
+    const households: Profile[] = [
+      FAMILY,
+      SENIOR_METRO,
+      { ...FAMILY, commuteMode: "two_wheeler", cookingFuel: "kerosene", heating: "coal_wood" },
+      { ...FAMILY, commuteMode: "cycle", hasPurifier: true, purifierCadr: 300 },
+    ];
+    for (const profile of households) {
+      for (const a of buildFacts(DELHI, buildReading(), profile).actions) {
+        expect(a.impact.basis.length, a.id).toBeGreaterThan(40);
+        expect(a.impact.basis, a.id).toMatch(/\d/);
+        expect(a.impact.basis, a.id).not.toMatch(/undefined|NaN/);
+      }
+    }
+  });
+
+  it("shows the car-swap formula with the household's own distance", () => {
+    const swap = buildFacts(DELHI, buildReading(), FAMILY).actions.find((a) => a.id === "swap-car");
+    expect(swap?.impact.basis).toContain(`${FAMILY.commuteKm} km each way`);
+  });
+
+  it("converts the 24-hour PM2.5 into a cigarette equivalent", () => {
+    const { air } = buildFacts(DELHI, buildReading(), FAMILY);
+    expect(air.cigarettes).toBeCloseTo(air.pm25Avg24h / 22, 1);
+  });
+
   it("suggests cleaner fuels for solid-fuel homes", () => {
     const list = ids({ ...FAMILY, cookingFuel: "biomass", heating: "coal_wood" });
     expect(list).toEqual(expect.arrayContaining(["clean-cooking", "clean-heating"]));

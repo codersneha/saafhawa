@@ -48,6 +48,12 @@ A car-to-public-transport swap uses the _less favourable_ of bus and metro for e
 
 Dose for one adult = outdoor activity + commute (both ways) + home hours. The plan applies: best-hour timing, an N95 when advised, and a filter in the bedroom for 8 sleeping hours (other home hours stay unfiltered). Purchases such as new stoves are not counted.
 
+## 7. Shown with every action and reading
+
+- **"How this is worked out":** each action's impact carries a `basis` string built from the same constants and the household's own inputs (distance, room size, CADR, forecast PM2.5), so the explanation and the number can never drift apart.
+- **Cigarette equivalent:** 24-hour PM2.5 ÷ 22 µg/m³ ≈ cigarettes a day (Berkeley Earth, Muller & Muller 2015). It is a communication aid, not a health equivalence.
+- **WHO multiple:** 24-hour PM2.5 ÷ 15 µg/m³ (WHO 2021 guideline).
+
 ## Limitations
 
 Modelled (CAMS) data, not station measurements; single-adult dose; literature mid-points rather than personal measurements. The app says "estimate" next to every impact and gives no medical advice.

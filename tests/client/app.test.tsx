@@ -97,6 +97,29 @@ describe("App", () => {
     await expectNoAxeViolations();
   });
 
+  it("shows the maths, myth checks and a done-today tracker", async () => {
+    mockApi();
+    const user = userEvent.setup();
+    render(<App />);
+    await choosePlace(user);
+    await user.click(screen.getByRole("button", { name: /get my plan/i }));
+    await screen.findByRole("heading", { name: /air in new delhi/i });
+
+    expect(screen.getAllByText(/how this is worked out/i).length).toBeGreaterThan(3);
+    expect(screen.getByText(/cigarettes/i)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /smog myths/i })).toBeInTheDocument();
+
+    const progress = screen.getByRole("region", { name: /today's progress/i });
+    expect(within(progress).getByRole("status")).toHaveTextContent(/^0 of \d+ actions done$/);
+    const [first, second] = screen.getAllByRole("checkbox", { name: /i did this today/i });
+    await user.click(first!);
+    await user.click(second!);
+    expect(within(progress).getByRole("status")).toHaveTextContent(/2 of \d+ actions done/);
+    expect(within(progress).getByRole("status")).toHaveTextContent(/1-day streak/);
+    expect(window.localStorage.getItem("saafhawa:done:v1")).toContain("shift-outdoor");
+    await expectNoAxeViolations();
+  });
+
   it("supports keyboard selection in the city search", async () => {
     mockApi();
     const user = userEvent.setup();

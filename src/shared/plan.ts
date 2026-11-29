@@ -20,6 +20,8 @@ import type { AirReading, Place, PlanFacts, Profile, Totals, Windows } from "./t
 
 /** WHO 2021 24-hour PM2.5 guideline in µg/m³. */
 export const WHO_PM25_24H = 15;
+/** µg/m³ of PM2.5 breathed for a day that roughly equals one cigarette (Berkeley Earth, 2015). */
+export const PM25_PER_CIGARETTE = 22;
 const HOURS_PER_DAY = 24;
 /** Hours a person spends asleep in the filtered bedroom. */
 export const SLEEP_HOURS = 8;
@@ -114,6 +116,7 @@ export function buildFacts(place: Place, reading: AirReading, profile: Profile):
       pm25Now: Math.round(pm25Now),
       pm25Avg24h,
       whoMultiple: round1(pm25Avg24h / WHO_PM25_24H),
+      cigarettes: round1(pm25Avg24h / PM25_PER_CIGARETTE),
       observedAt: reading.observedAt,
       source: reading.source,
     },

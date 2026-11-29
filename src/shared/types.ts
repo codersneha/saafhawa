@@ -116,6 +116,8 @@ export interface Impact {
   unit: "%" | "kg CO₂/day" | "₹/month";
   /** Short sentence that contains `value`. */
   text: string;
+  /** "How this is worked out": the formula and inputs behind `value`, shown under each action. */
+  basis: string;
 }
 
 /** One recommended action in one of the three pillars. */
@@ -172,6 +174,8 @@ export interface PlanFacts {
     pm25Now: number;
     pm25Avg24h: number;
     whoMultiple: number;
+    /** Cigarettes a day that breathing this air for 24 hours is roughly equivalent to. */
+    cigarettes: number;
     observedAt: string;
     source: AirReading["source"];
   };

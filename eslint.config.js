@@ -15,7 +15,14 @@ export default tseslint.config(
     rules: {
       ...reactHooks.configs.recommended.rules,
       ...jsxA11y.flatConfigs.strict.rules,
-      complexity: ["error", 12],
+      complexity: ["error", 10],
+      "max-lines-per-function": ["error", { max: 80, skipBlankLines: true, skipComments: true }],
+      "max-params": ["error", 4],
+      "max-nested-callbacks": ["error", 3],
+      "no-nested-ternary": "error",
+      "no-else-return": "error",
+      "prefer-const": "error",
+      "no-param-reassign": "error",
       "max-lines": ["error", { max: 250, skipBlankLines: true, skipComments: true }],
       "max-depth": ["error", 3],
       "no-console": ["error", { allow: ["info", "warn", "error"] }],
@@ -26,6 +33,11 @@ export default tseslint.config(
   },
   {
     files: ["tests/**/*.{ts,tsx}"],
-    rules: { "max-lines": "off", "@typescript-eslint/no-non-null-assertion": "off" },
+    rules: {
+      "max-lines": "off",
+      "max-lines-per-function": "off",
+      "max-nested-callbacks": "off",
+      "@typescript-eslint/no-non-null-assertion": "off",
+    },
   },
 );

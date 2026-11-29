@@ -31,5 +31,6 @@ Browser (React 19, no UI framework)
 | `src/server/data/`              | Open-Meteo air quality, weather and geocoding clients                                |
 | `src/server/ai/`                | Gemini client, prompts, grounding, narrative merge, fallback text                    |
 | `src/server/upstream.ts`        | Allow-listed, time-limited, validated fetch                                          |
-| `src/client/`                   | React app, components and small helpers                                              |
+| `src/client/components/`        | Form sections, plan results, actions with "how this is worked out", progress, myths  |
+| `src/client/lib/`               | API client, storage, place-search hook, done-today log (pure, tested)                |
 | `tests/`                        | Unit, API, component and accessibility tests                                         |
