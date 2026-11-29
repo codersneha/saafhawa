@@ -21,39 +21,28 @@ Google Gemini via the @google/genai SDK, server-side only on Cloud Run, with mod
 ## LinkedIn post draft
 
 ```text
-"Can my child play outside this evening?"
+🚀 Just shipped my submission for PromptWars Virtual – Challenge 6: Urban Air Quality Assistant! 🌍💨
 
-Every winter, parents in Delhi, Lucknow and Kolkata ask some version of this. An AQI number doesn't answer it.
+Every winter, smog turns everyday choices into health decisions for Indian families: when can the kids play outside, should the windows stay shut, is the commute making it worse? A single AQI number doesn't answer any of that. So I built SaafHawa (साफ़ हवा, "clean air"), a Gemini-powered assistant that turns live air data into a personal, low-emission plan for your household.
 
-So for #PromptWars Challenge 6, I built SaafHawa to answer it.
+🛠️ What I built:
+✅ Live Air for Any Indian City: Real-time PM2.5, PM10, NO₂, O₃, SO₂ and CO from Copernicus CAMS, with the official CPCB AQI computed on 24 h / 8 h averages, source and timestamp always shown.
+✅ Smog-Trap Indicator: Wind speed × boundary-layer height shows when smog is trapped at breathing level.
+✅ Daily Routine Planner: A 24-hour PM2.5 forecast, the cleanest and smoggiest hour, and a morning / afternoon / evening plan written by Gemini for your family.
+✅ Indoor Air Hacks: Purifier and DIY filter-fan sizing from your room's volume, timed ventilation, kitchen exhaust and gap sealing.
+✅ Sustainable Swaps: Metro or bus instead of car, carpooling, LPG instead of wood or kerosene, an electric heater instead of an angithi.
+✅ Impact You Can See: Every action shows % less PM2.5 breathed, kg CO₂ and ₹ saved, with a "How this is worked out" note showing the exact formula.
+✅ Families & Communities: Advice for children, seniors, asthma and pregnancy, an "I did this today" tracker with streaks, smog myths busted, and a WhatsApp-ready notice for your housing society, in English or Hindi.
 
-You tell it your city and how your family lives: kids, grandparents, asthma, car or metro, LPG or a wood stove. It reads the live air and gives you a plan for today.
+⚡ How I built it with Claude Code + Gemini:
+I used Claude Code to plan, code and test the whole app, and Google Gemini (@google/genai) as the brain inside it. The key design choice: a pure TypeScript engine computes every number (CPCB breakpoints, dose model, indoor air physics, CO₂ factors), and Gemini only explains them. Gemini returns schema-validated JSON, and any number it writes that the engine didn't compute is thrown out automatically, so the app can never show a made-up reading. If Gemini is unavailable, a built-in fallback keeps it running.
 
-When I tested it, New Delhi's AQI was 349. Breathing Lucknow's air for a day worked out to about 7.5 cigarettes.
+🔒 111 automated tests (~98% coverage), axe accessibility audits, CodeQL, strict CSP, rate limiting, and the API key in Google Secret Manager, deployed on Google Cloud Run.
 
-What you get:
-- The official CPCB AQI, plus today's cleanest and smoggiest hour
-- A morning, afternoon and evening plan for your household
-- Indoor fixes, like sizing a DIY filter fan to your bedroom
-- Swaps like metro instead of car, with the kg of CO₂ and the ₹ you save
-- The maths behind every number, a WhatsApp note for your housing society, in English or Hindi
+🔗 Live app: https://saafhawa-13360052787.asia-south1.run.app
+💻 Code: https://github.com/codersneha/saafhawa
 
-How I built it:
+Try it with your city and let me know what you think! 👇
 
-Tools: Claude Code for planning, code and tests. Google Gemini inside the app. Open-Meteo (Copernicus CAMS) for live air data. Google Cloud Run to host it.
-
-Architecture: a TypeScript engine computes every number. Gemini only writes the words. If Gemini's text has a number the engine didn't compute, that text gets thrown out and replaced.
-
-Prompt flow: I split the problem statement into phrases and mapped each one to a feature. Then I kept iterating on the prompts until Gemini returned clean JSON, ignored any instructions hidden in the data, and wrote for that one household instead of everyone.
-
-What AI did vs me: AI wrote most of the code. I chose the scope, the CPCB method and the impact model, and I checked every number the app shows.
-
-111 automated tests, with an accessibility audit on every build.
-
-Try it with your city: https://saafhawa-13360052787.asia-south1.run.app
-Code: https://github.com/codersneha/saafhawa
-
-Which city should I run through it next?
-
-#PromptWars #GoogleGemini #AirQuality
+#PromptWars #PromptWarsVirtual #GoogleForDevelopers #BuildWithAI #GeminiAPI #GoogleCloud #ClaudeCode #CleanAir #AirQuality #CivicTech
 ```
